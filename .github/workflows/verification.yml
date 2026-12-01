@@ -100,7 +100,11 @@ jobs:
           wp post meta update "$post_id" _sharenivo_share_meta fixture
           wp post meta update "$post_id" unrelated_fixture keep
           if [[ "$WP_VERSION" == latest && "${{ matrix.php }}" == 8.4 ]]; then
-            screenshot_post=$(wp post create --post_title='A weekend in the mountains' --post_content='Pick a route, pack for changing weather, and leave time to enjoy the places you find along the way. Share this guide with the friends joining your next trip.' --post_status=publish --porcelain)
+            wp option update permalink_structure ''
+            wp option patch update sharenivo_settings locations inline enabled false --format=json
+            screenshot_post=$(wp post create --post_title='A weekend in the mountains' --post_content='Pick a route, pack for changing weather, and leave time to enjoy the places you find along the way. Share this guide with the friends joining your next trip.
+
+          [sharenivo_share]' --post_status=publish --porcelain)
             wp option patch update sharenivo_settings locations sticky enabled true --format=json
             wp option patch update sharenivo_settings locations sticky width full
             export SHARENIVO_SCREENSHOT_POST="$screenshot_post"

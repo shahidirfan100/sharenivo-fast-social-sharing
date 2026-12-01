@@ -643,7 +643,8 @@ class Settings {
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The full nested array is validated by sanitize_settings().
 		$input = isset( $_POST['sharenivo_settings'] ) && is_array( $_POST['sharenivo_settings'] ) ? wp_unslash( $_POST['sharenivo_settings'] ) : array();
-		$import_json = isset( $_POST['sharenivo_import_json'] ) ? sanitize_textarea_field( wp_unslash( $_POST['sharenivo_import_json'] ) ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode the JSON first, then sanitize the configuration fields.
+		$import_json = isset( $_POST['sharenivo_import_json'] ) && is_string( $_POST['sharenivo_import_json'] ) ? wp_unslash( $_POST['sharenivo_import_json'] ) : '';
 
 		if ( '' !== trim( $import_json ) ) {
 			$imported = json_decode( $import_json, true );
@@ -660,7 +661,8 @@ class Settings {
 		wp_send_json_success(
 			array(
 				'message' => __( 'Settings saved.', 'sharenivo-fast-social-sharing' ),
-				'export'  => wp_json_encode( $settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ),
+				'imported' => '' !== trim( $import_json ),
+				'export'   => wp_json_encode( $settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ),
 			)
 		);
 	}
@@ -676,7 +678,8 @@ class Settings {
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The full nested array is validated below.
 		$input       = isset( $_POST['sharenivo_settings'] ) && is_array( $_POST['sharenivo_settings'] ) ? wp_unslash( $_POST['sharenivo_settings'] ) : array();
-		$import_json = isset( $_POST['sharenivo_import_json'] ) ? sanitize_textarea_field( wp_unslash( $_POST['sharenivo_import_json'] ) ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode the JSON first, then sanitize the configuration fields.
+		$import_json = isset( $_POST['sharenivo_import_json'] ) && is_string( $_POST['sharenivo_import_json'] ) ? wp_unslash( $_POST['sharenivo_import_json'] ) : '';
 		if ( '' !== trim( $import_json ) ) {
 			$imported = json_decode( $import_json, true );
 			if ( ! is_array( $imported ) ) {

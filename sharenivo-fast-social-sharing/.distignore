@@ -1,0 +1,6 @@
+README.md
+.distignore
+.github/
+tests/
+node_modules/
+*.map

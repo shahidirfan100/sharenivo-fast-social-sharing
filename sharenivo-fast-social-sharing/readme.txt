@@ -4,7 +4,7 @@ Tags: social share, share buttons, social media, privacy, lightweight
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,12 @@ Yes. Legacy settings, the `[sharenova_share]` shortcode, the `sharenova_display_
 Yes. Controls have accessible names and focus states, popup focus is contained, Escape closes transient interfaces, status messages use live regions, and motion is minimized when the operating system requests reduced motion.
 
 == Changelog ==
+
+= 2.2.3 =
+* Refresh the settings dashboard after importing a configuration so the next save uses the imported values.
+* Keep keyboard focus on a network when changing its order and keep save feedback visible.
+* Make keyboard focus indicators easier to see in the settings dashboard.
+* Remove ShareNivo’s per-post sharing metadata on uninstall.
 
 = 2.2.2 =
 * Added LINE and Snapchat share buttons and ten new follow profile destinations, including WhatsApp Channels.

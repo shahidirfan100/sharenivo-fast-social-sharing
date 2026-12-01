@@ -18,7 +18,24 @@ async function verifyDashboard() {
 		const networks = page.getByRole('tab', { name: 'Networks' });
 		await overview.waitFor();
 		assert.equal(await overview.getAttribute('aria-selected'), 'true');
-		await page.screenshot({ path: 'dashboard-desktop.png', fullPage: true });
+		for (const [number, name] of [[1, 'Overview'], [2, 'Networks'], [3, 'Locations'], [4, 'Design'], [6, 'Follow']]) {
+			await page.getByRole('tab', { name, exact: true }).click();
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await page.screenshot({ path: 'screenshot-' + number + '.png', fullPage: true, animations: 'disabled' });
+		}
+
+		const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+		await mobile.goto('http://127.0.0.1:8080/?p=' + process.env.SHARENIVO_SCREENSHOT_POST);
+		const inline = mobile.locator('[data-sharenivo-location="inline"]');
+		const sticky = mobile.locator('[data-sharenivo-location="sticky"].sharenivo-sticky--full');
+		await inline.waitFor({ state: 'visible' });
+		await sticky.waitFor({ state: 'visible' });
+		await inline.scrollIntoViewIfNeeded();
+		assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+		await mobile.screenshot({ path: 'screenshot-5.png', animations: 'disabled' });
+		await mobile.close();
+
+		await overview.click();
 		await overview.press('ArrowRight');
 		assert.equal(await networks.getAttribute('aria-selected'), 'true');
 

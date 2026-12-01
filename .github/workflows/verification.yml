@@ -100,6 +100,10 @@ jobs:
           wp post meta update "$post_id" _sharenivo_share_meta fixture
           wp post meta update "$post_id" unrelated_fixture keep
           if [[ "$WP_VERSION" == latest && "${{ matrix.php }}" == 8.4 ]]; then
+            screenshot_post=$(wp post create --post_title='A weekend in the mountains' --post_content='Pick a route, pack for changing weather, and leave time to enjoy the places you find along the way. Share this guide with the friends joining your next trip.' --post_status=publish --porcelain)
+            wp option patch update sharenivo_settings locations sticky enabled true --format=json
+            wp option patch update sharenivo_settings locations sticky width full
+            export SHARENIVO_SCREENSHOT_POST="$screenshot_post"
             mkdir -p "$RUNNER_TEMP/browser"
             cp "$GITHUB_WORKSPACE/tests/dashboard.cjs" "$RUNNER_TEMP/browser/"
             npm install --prefix "$RUNNER_TEMP/browser" --no-save playwright@1.56.1
@@ -118,5 +122,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && matrix.php == '8.4'
         with:
-          name: dashboard-screenshots
-          path: ${{ runner.temp }}/browser/dashboard-*.png
+          name: wordpress-org-screenshots
+          path: ${{ runner.temp }}/browser/screenshot-*.png

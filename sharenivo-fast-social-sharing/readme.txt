@@ -128,6 +128,7 @@ Yes. Controls have accessible names and focus states, popup focus is contained, 
 = 2.2.3 =
 * Refresh the settings dashboard after importing a configuration so the next save uses the imported values.
 * Keep keyboard focus on a network when changing its order and keep save feedback visible.
+* Make keyboard focus indicators easier to see in the settings dashboard.
 * Remove ShareNivo’s per-post sharing metadata on uninstall.
 
 = 2.2.2 =

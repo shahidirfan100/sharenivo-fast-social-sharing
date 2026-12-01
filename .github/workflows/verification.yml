@@ -83,16 +83,32 @@ jobs:
           wp --path="$RUNNER_TEMP/wordpress" config set WP_DEBUG_DISPLAY false --raw
           cp -a "$PLUGIN" "$RUNNER_TEMP/wordpress/wp-content/plugins/"
           cd "$RUNNER_TEMP/wordpress"
-          wp core install --url=http://localhost --title=ShareNivo --admin_user=admin --admin_password=local-ci-only --admin_email=admin@example.test --skip-email
+          wp core install --url=http://127.0.0.1:8080 --title=ShareNivo --admin_user=admin --admin_password=local-ci-only --admin_email=admin@example.test --skip-email
           wp plugin activate "$PLUGIN"
           wp option get sharenivo_settings --format=json
           post_id=$(wp post create --post_title='ShareNivo smoke test' --post_status=publish --porcelain)
-          wp eval 'foreach (["sharenivo_share", "sharenova_share", "sharenivo_follow", "sharenivo_quote"] as $name) { if (!shortcode_exists($name)) { throw new RuntimeException($name); } } if (!did_action("init") || !WP_Block_Type_Registry::get_instance()->is_registered("sharenivo/share-buttons")) { throw new RuntimeException("Missing share block"); }' --url=http://localhost
+          wp eval 'foreach (["sharenivo_share", "sharenova_share", "sharenivo_follow", "sharenivo_quote"] as $name) { if (!shortcode_exists($name)) { throw new RuntimeException($name); } } if (!did_action("init") || !WP_Block_Type_Registry::get_instance()->is_registered("sharenivo/share-buttons")) { throw new RuntimeException("Missing share block"); }' --url=http://127.0.0.1:8080
           wp post meta update "$post_id" _sharenivo_override fixture
           wp post meta update "$post_id" _sharenivo_share_meta fixture
           wp post meta update "$post_id" unrelated_fixture keep
+          if [[ "$WP_VERSION" == latest && "${{ matrix.php }}" == 8.4 ]]; then
+            mkdir -p "$RUNNER_TEMP/browser"
+            cp "$GITHUB_WORKSPACE/tests/dashboard.cjs" "$RUNNER_TEMP/browser/"
+            npm install --prefix "$RUNNER_TEMP/browser" --no-save playwright@1.56.1
+            (cd "$RUNNER_TEMP/browser" && npx playwright install --with-deps chromium)
+            php -S 127.0.0.1:8080 > "$RUNNER_TEMP/browser/php-server.log" 2>&1 &
+            server_pid=$!
+            trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+            curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/wp-login.php -o /dev/null
+            (cd "$RUNNER_TEMP/browser" && node dashboard.cjs)
+          fi
           wp plugin deactivate "$PLUGIN"
           wp plugin uninstall "$PLUGIN"
           wp eval 'if (false !== get_option("sharenivo_settings")) { throw new RuntimeException("Settings remain after uninstall"); }'
           wp post meta list "$post_id" --format=json | jq -e 'any(.[]; .meta_key == "unrelated_fixture") and all(.[]; .meta_key != "_sharenivo_share_meta" and .meta_key != "_sharenivo_override")'
           if test -s wp-content/debug.log; then cat wp-content/debug.log; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.php == '8.4'
+        with:
+          name: dashboard-screenshots
+          path: ${{ runner.temp }}/browser/dashboard-*.png

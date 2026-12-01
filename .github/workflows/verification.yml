@@ -1,0 +1,48 @@
+name: ShareNivo verification
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+env:
+  PLUGIN: sharenivo-fast-social-sharing
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Check PHP and JavaScript syntax
+        run: |
+          find "$PLUGIN" -name '*.php' -print0 | xargs -0 -n1 php -l
+          for file in "$PLUGIN"/assets/js/*.js; do node --check "$file"; done
+
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check release metadata and package plugin
+        run: |
+          version=$(sed -n 's/^ \* Version:[[:space:]]*//p' "$PLUGIN/sharenivo.php")
+          stable=$(sed -n 's/^Stable tag:[[:space:]]*//p' "$PLUGIN/readme.txt")
+          test -n "$version"
+          test "$version" = "$stable"
+          grep -Fx "= $version =" "$PLUGIN/readme.txt"
+          zip -qr sharenivo.zip "$PLUGIN" -x "$PLUGIN/README.md"
+          unzip -t sharenivo.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sharenivo-plugin
+          path: sharenivo.zip
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: sharenivo-fast-social-sharing

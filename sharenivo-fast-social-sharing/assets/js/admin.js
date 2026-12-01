@@ -169,6 +169,7 @@
 	$form.on('change input', '[name^="sharenivo_settings[style]"]', syncPreview);
 	$('#sharenivo-order-list').on('click', '.sharenivo-order-up, .sharenivo-order-down', function () {
 		var $item = $(this).closest('li');
+		var previousIndex = $item.index();
 		if ($(this).hasClass('sharenivo-order-up')) {
 			if ($item.prev().length) {
 				$item.insertBefore($item.prev());
@@ -177,6 +178,9 @@
 			if ($item.next().length) {
 				$item.insertAfter($item.next());
 			}
+		}
+		if ($item.index() !== previousIndex) {
+			this.focus();
 		}
 		$('#sharenivo-network-order').val($('#sharenivo-order-list li').map(function () { return $(this).data('network'); }).get().join(','));
 	});
@@ -188,6 +192,7 @@
 		event.preventDefault();
 		var $button = $('.sharenivo-save-button');
 		var $message = $('.sharenivo-savebar__message');
+		var reloading = false;
 		$button.prop('disabled', true).addClass('is-saving');
 		$message.removeClass('is-error').text(strings.saving || 'Saving…');
 
@@ -202,6 +207,11 @@
 				return;
 			}
 			$message.text(response.data.message || strings.saved || 'Settings saved.');
+			if (response.data.imported) {
+				reloading = true;
+				window.location.reload();
+				return;
+			}
 			if (response.data.export) {
 				$('.sharenivo-export').val(response.data.export);
 			}
@@ -209,8 +219,9 @@
 			var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
 			$message.addClass('is-error').text(message || strings.error || 'Could not save.');
 		}).always(function () {
-			$button.prop('disabled', false).removeClass('is-saving');
-			window.setTimeout(function () { $message.text('').removeClass('is-error'); }, 4500);
+			if (!reloading) {
+				$button.prop('disabled', false).removeClass('is-saving');
+			}
 		});
 	});
 

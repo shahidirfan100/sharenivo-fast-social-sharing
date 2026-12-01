@@ -40,7 +40,7 @@ jobs:
           mkdir -p "dist/$PLUGIN"
           rsync -a --exclude-from="$PLUGIN/.distignore" "$PLUGIN/" "dist/$PLUGIN/"
           (cd dist && zip -qr ../sharenivo.zip "$PLUGIN")
-          ! unzip -Z1 sharenivo.zip | grep -E '(^|/)(README\.md|\.distignore|\.github|tests|node_modules)(/|$)|\.map
+          if unzip -Z1 sharenivo.zip | grep -E '(^|/)(README\.md|\.distignore|\.github|tests|node_modules)(/|$)|\.map$'; then exit 1; fi
           unzip -t sharenivo.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -49,15 +49,6 @@ jobs:
       - uses: wordpress/plugin-check-action@v1
         with:
           build-dir: dist/sharenivo-fast-social-sharing
-
-          unzip -t sharenivo.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sharenivo-plugin
-          path: sharenivo.zip
-      - uses: wordpress/plugin-check-action@v1
-        with:
-          build-dir: sharenivo-fast-social-sharing
 
   smoke:
     runs-on: ubuntu-latest

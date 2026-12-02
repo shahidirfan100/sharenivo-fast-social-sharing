@@ -104,12 +104,15 @@ Most networks no longer provide reliable public counters. Fetching counts adds l
 
 = How can I place sharing manually? =
 
+Use `[sharenivo_share]`, add the ShareNivo Share Buttons block, or call `do_action( 'sharenivo_display_buttons' )` in a theme template.
+
+= How can I add a click-to-share quote? =
+
 Use the ShareNivo Click-to-Share Quote block or the sharenivo_quote shortcode with style="accent". The older sharenivo_click_to_share name is also supported.
 
 = Does image sharing track visitors? =
 
 No. Image eligibility, opt-out classes such as no-pin, and source selection are handled locally in the browser. Pinterest is contacted only after a visitor deliberately clicks a Pinterest button.
-Use `[sharenivo_share]`, add the ShareNivo Share Buttons block, or call `do_action( 'sharenivo_display_buttons' )` in a theme template.
 
 = How can I display follow links? =
 

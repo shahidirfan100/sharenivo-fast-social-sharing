@@ -96,6 +96,7 @@ jobs:
           wp option get sharenivo_settings --format=json
           post_id=$(wp post create --post_title='ShareNivo smoke test' --post_status=publish --porcelain)
           wp eval 'foreach (["sharenivo_share", "sharenova_share", "sharenivo_follow", "sharenivo_quote"] as $name) { if (!shortcode_exists($name)) { throw new RuntimeException($name); } } if (!did_action("init") || !WP_Block_Type_Registry::get_instance()->is_registered("sharenivo/share-buttons")) { throw new RuntimeException("Missing share block"); }' --url=http://127.0.0.1:8080
+          bash "$GITHUB_WORKSPACE/tests/inline-excerpts.sh"
           wp post meta update "$post_id" _sharenivo_override fixture
           wp post meta update "$post_id" _sharenivo_share_meta fixture
           wp post meta update "$post_id" unrelated_fixture keep

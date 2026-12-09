@@ -4,7 +4,7 @@ Tags: social share, share buttons, social media, privacy, lightweight
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.3
+Stable tag: 2.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,9 @@ Yes. Legacy settings, the `[sharenova_share]` shortcode, the `sharenova_display_
 Yes. Controls have accessible names and focus states, popup focus is contained, Escape closes transient interfaces, status messages use live regions, and motion is minimized when the operating system requests reduced motion.
 
 == Changelog ==
+
+= 2.2.4 =
+* Fix a crash on posts and pages that use inline sharing without a manual excerpt.
 
 = 2.2.3 =
 * Refresh the settings dashboard after importing a configuration so the next save uses the imported values.

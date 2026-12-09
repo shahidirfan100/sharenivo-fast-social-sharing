@@ -46,6 +46,11 @@ class Renderer {
 	 * @return array
 	 */
 	public function get_context( $post_id = 0 ) {
+		// An automatic excerpt can re-enter the content filter. Keep share markup out of excerpts.
+		if ( doing_filter( 'get_the_excerpt' ) ) {
+			return array();
+		}
+
 		$post_id = absint( $post_id );
 		if ( ! $post_id ) {
 			$post_id = absint( get_queried_object_id() );

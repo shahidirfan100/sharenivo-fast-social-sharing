@@ -24,3 +24,9 @@
 ## Won’t do (and why)
 
 - Add remote share-count calls or background social SDKs. The [directory listing](https://wordpress.org/plugins/sharenivo-fast-social-sharing/) documents local rendering without these requests.
+
+## WordPress 7.2 compatibility and next audit priority
+
+[AddToAny](https://wordpress.org/plugins/add-to-any/): AddToAny offers broad network coverage and placement options. Prioritize measurable script weight and keyboard-accessible sharing controls; check default and opt-in behavior before promising any performance gains.
+
+Keep WordPress compatibility claims tied to the exact release and checkout exercised by GitHub Actions. Runtime, security, and performance evidence should be reported separately.

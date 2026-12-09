@@ -1,18 +1,24 @@
 # ShareNivo roadmap
 
-## Now (2.2.3 candidate)
+## Now (2.2.4)
+
+- Keep share controls out of excerpt generation. Cover automatic and manual excerpts, sharing metadata overrides, and button placement in the WordPress smoke test. Evidence: the first-use tutorial uncovered a crash with inline sharing and no manually written excerpt.
+
+## Verify before each release
 
 - Verify settings import, keyboard focus, and uninstall cleanup. Evidence: the existing import handler leaves stale controls, reorder moves the focused DOM node, and uninstall omits the plugin's share metadata.
-- Verify the installed ZIP, dashboard keyboard and mobile behavior, and the release asset screenshots before publishing. Evidence: the CI smoke tests check lifecycle and registration, so they do not cover browser interactions.
+- Verify the installed ZIP, dashboard keyboard and mobile behavior, and the release asset screenshots before publishing. Evidence: the dashboard browser test covers one reference configuration; it does not cover every placement and theme.
 
 ## Next (version pending)
+
+- Compare basic inline asset cost with [Scriptless Social Sharing](https://wordpress.org/plugins/scriptless-social-sharing/) and [Sharelet](https://wordpress.org/plugins/sharelet-social-share-buttons/). Measure the default and a plain-link configuration before deciding whether a script-free mode is worth adding.
+- Add a theme-compatibility fixture for manual blocks, inline placement, and social previews on the same post. [AddToAny](https://wordpress.org/plugins/add-to-any/) documents several placement choices; ShareNivo should make its own placement precedence predictable before adding integrations.
 
 - Measure asset and query costs on a post with automatic placements, a manual-only page, and an archive. Include a classic and a block theme. Evidence: `PublicDisplay::request_needs_assets()` has multiple eligibility paths and a configured follow profile can cause broader enqueueing.
 - Verify which assets load when a post type has no ShareNivo settings box. Evidence: the editor stylesheet is enqueued by screen hook, whereas the meta box checks configured post types.
 
 ## Later (no date)
 
-- Evaluate a script-free mode for basic links if measured performance or support evidence justifies it. [Scriptless Social Sharing](https://wordpress.org/plugins/scriptless-social-sharing/) demonstrates a script-free baseline.
 - Compare editor placement and site-builder support against [AddToAny](https://wordpress.org/plugins/add-to-any/) before proposing new integrations. Validate any gaps against user reports and a runnable example.
 
 ## Won’t do (and why)

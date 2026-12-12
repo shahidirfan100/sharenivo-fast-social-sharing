@@ -14,6 +14,12 @@ Fast, privacy-first social sharing and follow tools with flexible placements, sm
 
 ShareNivo adds polished social sharing without loading social SDKs, remote fonts, tracking pixels, analytics beacons, or share-count APIs. Its frontend uses one local stylesheet and one small local script, loaded only when ShareNivo can produce output.
 
+= Video walkthrough =
+
+Place Facebook and Copy Link buttons below a post and check the result on desktop and mobile. The video uses ShareNivo 2.2.3.
+
+https://www.youtube.com/watch?v=vK0XCoE8gvU
+
 = What makes ShareNivo different? =
 
 ShareNivo combines six placements and behavior-based prompts in a local, privacy-first engine. Delay, reading progress, inactivity, comment return, exit intent, and WooCommerce confirmation triggers run in the browser without analytics collection or background calls to social networks. Its compact and full-width mobile bars preserve configured shapes and use equal responsive columns without forcing page-level horizontal scrolling.

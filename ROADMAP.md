@@ -1,6 +1,34 @@
 # ShareNivo roadmap
 
-## Now (2.2.4)
+## WordPress.org priorities for 12 December 2026
+
+GitHub readme stable tag **2.2.4**. [Directory snapshot](https://wordpress.org/plugins/sharenivo-fast-social-sharing/) **2.2.4**, fewer than 10 active installations.
+
+Show the real page cost and what loads before a visitor clicks. A script-free alternative already exists.
+
+### Alternatives a user might consider
+
+| Directory listing | Documented workflow | Active installs |
+| --- | --- | --- |
+| [Listing](https://wordpress.org/plugins/add-to-any/) | AddToAny offers broad network coverage and multiple sharing placements. | 300,000+ |
+| [Listing](https://wordpress.org/plugins/scriptless-social-sharing/) | Scriptless Social Sharing offers link-based controls without a sharing script. | 10,000+ |
+
+These are published descriptions and rounded install bands observed on the review date. They do not measure search position or comparative performance.
+
+### Next two decisions
+
+1. **First release check** — Capture requests and transferred bytes for an archive, post, manual-only page and disabled placement in classic and block themes. Separate follow widgets from sharing assets.
+2. **Next milestone** — Test keyboard ordering, settings import and excerpt generation. Require no duplicate controls in the documented placement combinations and no pre-click network calls to social providers.
+
+### Listing experiment
+
+- **Proposed short description** — Add local social sharing buttons without social SDKs or remote fonts. Choose placements and customize post previews.
+- **First screenshot** — Show the same post with automatic placement and a manual block, then show the archive with an excerpt. Explain which controls display.
+- **FAQ to answer** — Which assets load on pages with no buttons?
+
+Record the first 20 WordPress.org results for “WordPress share buttons without tracking” in the same locale each week for eight weeks. Record absence as outside the first 20. Keep the slug fixed. Compare four weeks before and after the description change, log release dates and track the public install band. Treat 10+ active installs as a planning target, not a prediction. If visibility improves without a band change, observe five first-time users attempting the pictured task before adding features.
+
+## 2.2.4 verification
 
 - Keep share controls out of excerpt generation. Cover automatic and manual excerpts, sharing metadata overrides, and button placement in the WordPress smoke test. Evidence: the first-use tutorial uncovered a crash with inline sharing and no manually written excerpt.
 
@@ -24,9 +52,3 @@
 ## Won’t do (and why)
 
 - Add remote share-count calls or background social SDKs. The [directory listing](https://wordpress.org/plugins/sharenivo-fast-social-sharing/) documents local rendering without these requests.
-
-## WordPress 7.2 compatibility and next audit priority
-
-[AddToAny](https://wordpress.org/plugins/add-to-any/): AddToAny offers broad network coverage and placement options. Prioritize measurable script weight and keyboard-accessible sharing controls; check default and opt-in behavior before promising any performance gains.
-
-Keep WordPress compatibility claims tied to the exact release and checkout exercised by GitHub Actions. Runtime, security, and performance evidence should be reported separately.

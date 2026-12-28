@@ -4,7 +4,7 @@ Tags: social share, share buttons, social media, privacy, lightweight
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.4
+Stable tag: 2.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,7 +134,7 @@ Yes. Controls have accessible names and focus states, popup focus is contained, 
 
 == Changelog ==
 
-= Unreleased =
+= 2.2.5 =
 * Reject empty and unrelated JSON imports without overwriting saved settings.
 * Show the tab containing the first invalid field when saving.
 * Improve active tab contrast and name the network in each reorder control.

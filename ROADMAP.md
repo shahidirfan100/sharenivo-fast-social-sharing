@@ -6,7 +6,9 @@
 
 **Next performance check.** [Scriptless Social Sharing](https://wordpress.org/plugins/scriptless-social-sharing/) uses plain links without JavaScript. [AddToAny](https://wordpress.org/plugins/add-to-any/) supports floating bars with configurable breakpoints. Compare the same post, theme and selected networks before making a speed claim. ShareNivo’s public CSS and JS total 31,208 bytes on disk in 2.2.4. Record compressed transfer size separately. Test manual actions and widgets before narrowing asset loading. An eligible post currently requests assets even when all automatic placements are off.
 
-**Before release.** Recheck a schema 2 export, a current export, a rejected import and an ordinary save. Keep the existing option names and schema 3. Roll back by restoring the previous plugin files. No database migration is planned.
+**Verified on the branch.** The [WordPress tests](https://github.com/shahidirfan100/sharenivo-fast-social-sharing/actions/runs/52340127592) exercised a legacy upgrade, repeated schema normalization, a synthetic schema 2 import, a current export and rejected imports. The mobile post loaded public.css and public.js with no off-site HTTP requests during the test. This result covers one theme and one set of placements.
+
+**Before release.** Check an ordinary save on a second theme and compare an archived customer export with the synthetic fixture. Keep the existing option names and schema 3. Roll back by restoring the previous plugin files. No database migration is planned.
 
 ## WordPress.org priorities for 12 December 2026
 

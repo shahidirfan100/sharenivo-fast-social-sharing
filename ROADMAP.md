@@ -52,3 +52,8 @@ Record the first 20 WordPress.org results for “WordPress share buttons without
 ## Won’t do (and why)
 
 - Add remote share-count calls or background social SDKs. The [directory listing](https://wordpress.org/plugins/sharenivo-fast-social-sharing/) documents local rendering without these requests.
+
+## Additional browser release gate
+
+- Run cold-cache Chromium on WordPress 6.0/PHP 7.4 (classic Twenty Twenty-One) and WordPress 7.2/PHP 8.5 (block Twenty Twenty-Five). Test all settings tabs and automatic/manual/disabled sharing routes at 320, 390, 768 and 1440 CSS pixels. Gate uncaught JavaScript exceptions, console errors, unexpected HTTP 4xx/5xx and failed requests; retain warnings, screenshots and failure traces for diagnosis.
+- Check that a subscriber cannot access the settings endpoint. Measure actual frontend transfer size (one local CSS and one JS file, budget 48 KiB including HTTP overhead); excluded pages and the inactive home must request no ShareNivo assets. The frontend fixture blocks off-site requests and fails when any are attempted. Production-site credentials and traffic are not needed.

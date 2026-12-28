@@ -21,10 +21,17 @@ async function verifyDashboard() {
 		for (const [number, name] of [[1, 'Overview'], [2, 'Networks'], [3, 'Locations'], [4, 'Design'], [6, 'Follow']]) {
 			await page.getByRole('tab', { name, exact: true }).click();
 			await page.evaluate(() => window.scrollTo(0, 0));
-			await page.screenshot({ path: 'screenshot-' + number + '.png', fullPage: true, animations: 'disabled' });
+			// Fit the whole panel so the sticky save bar cannot cover fields in the capture.
+			const dashboard = page.locator('.sharenivo-admin');
+			const height = await dashboard.evaluate(element => Math.ceil(element.getBoundingClientRect().bottom) + 64);
+			await page.setViewportSize({ width: 1280, height });
+			await dashboard.screenshot({ path: 'screenshot-' + number + '.png', animations: 'disabled' });
+			await page.setViewportSize({ width: 1280, height: 950 });
 		}
 
 		const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+		const requests = [];
+		mobile.on('request', request => requests.push(new URL(request.url())));
 		await mobile.goto('http://127.0.0.1:8080/?p=' + process.env.SHARENIVO_SCREENSHOT_POST);
 		const inline = mobile.locator('[data-sharenivo-location="inline"]');
 		const sticky = mobile.locator('[data-sharenivo-location="sticky"].sharenivo-sticky--full');
@@ -33,6 +40,10 @@ async function verifyDashboard() {
 		await inline.scrollIntoViewIfNeeded();
 		assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
 		await mobile.screenshot({ path: 'screenshot-5.png', animations: 'disabled' });
+		const assets = requests.filter(url => url.pathname.includes('/sharenivo-fast-social-sharing/'));
+		console.log('Mobile ShareNivo requests', assets.map(url => url.pathname));
+		assert.ok(assets.some(url => url.pathname.endsWith('/public.js')));
+		assert.deepEqual(requests.filter(url => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1').map(url => url.hostname), []);
 		await mobile.close();
 
 		await overview.click();
@@ -43,6 +54,8 @@ async function verifyDashboard() {
 		const before = (await order.inputValue()).split(',');
 		assert.ok(before.length >= 2);
 		const moveDown = page.locator('#sharenivo-order-list li').first().getByRole('button', { name: 'Move down' });
+		const networkName = await page.locator('#sharenivo-order-list li > span:first-child').first().innerText();
+		assert.ok((await moveDown.getAttribute('aria-label')).includes(networkName));
 		await moveDown.press('Enter');
 		assert.deepEqual((await order.inputValue()).split(','), [before[1], before[0], ...before.slice(2)]);
 		assert.equal(await page.locator('#sharenivo-order-list li').nth(1).getByRole('button', { name: 'Move down' }).evaluate(button => document.activeElement === button), true);
@@ -71,6 +84,27 @@ async function verifyDashboard() {
 		}
 		await page.reload();
 		assert.deepEqual(JSON.parse(await page.locator('.sharenivo-export').inputValue()), configuration);
+		const form = page.locator('.sharenivo-settings-form');
+		const fields = await form.evaluate(element => Object.fromEntries(new FormData(element)));
+		const endpoint = await form.getAttribute('action');
+		const rejected = await page.request.post(endpoint, {
+			form: { ...fields, sharenivo_import_json: '{}' }, maxRedirects: 0
+		});
+		assert.match(await rejected.text(), /No settings were changed/);
+		await page.reload();
+		assert.deepEqual(JSON.parse(await page.locator('.sharenivo-export').inputValue()), configuration);
+
+		const older = { ...configuration, schema_version: 2 };
+		delete older.social_meta;
+		const accepted = await page.request.post(endpoint, {
+			form: { ...fields, sharenivo_import_json: JSON.stringify(older) }, maxRedirects: 0
+		});
+		assert.equal(accepted.status(), 302);
+		await page.reload();
+		const upgraded = JSON.parse(await page.locator('.sharenivo-export').inputValue());
+		assert.equal(upgraded.schema_version, configuration.schema_version);
+		assert.deepEqual(upgraded.network_order, configuration.network_order);
+
 		configuration.enabled = false;
 		await importField.fill(JSON.stringify(configuration));
 		const reloaded = page.waitForEvent('load');

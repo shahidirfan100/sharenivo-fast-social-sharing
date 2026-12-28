@@ -34,3 +34,24 @@ check_post() {
 check_post "$auto" 'Automatic content remains visible.' 'Automatic content remains visible.'
 check_post "$manual" 'Manual content remains visible.' 'Manual excerpt remains selected.'
 check_post "$override" 'Custom sharing content remains visible.' 'Custom sharing description remains selected.'
+
+# Exercise the upgrade on this disposable WordPress install and restore the browser fixture.
+wp eval '
+$original = get_option( "sharenivo_settings" );
+try {
+    update_option( "sharenivo_settings", array( "position" => "inline_top", "networks" => array( "copy" ), "button_gap" => 12 ) );
+    $settings = ShareNivo\Settings::get_settings();
+    if ( "top" !== $settings["locations"]["inline"]["position"] || array( "copy" ) !== $settings["networks"] || 12 !== $settings["style"]["gap"] ) {
+        throw new RuntimeException( "Legacy settings changed during migration" );
+    }
+    $settings["schema_version"] = 2;
+    unset( $settings["social_meta"] );
+    update_option( "sharenivo_settings", $settings );
+    $current = ShareNivo\Settings::get_settings();
+    if ( SHARENIVO_SCHEMA_VERSION !== get_option( "sharenivo_settings" )["schema_version"] || $current !== ShareNivo\Settings::get_settings() || 12 !== $current["style"]["gap"] ) {
+        throw new RuntimeException( "Settings upgrade did not persist or was not idempotent" );
+    }
+} finally {
+    update_option( "sharenivo_settings", $original, false );
+}
+'

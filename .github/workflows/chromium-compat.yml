@@ -1,6 +1,11 @@
 name: ShareNivo Chromium compatibility
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,7 +34,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/browser" --no-save playwright@1.56.1
           (cd "$RUNNER_TEMP/browser" && npx playwright install --with-deps chromium)
           curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
-            https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar \
+            https://github.com/wp-cli/wp-cli/releases/download/v3.0.1/wp-cli-3.0.1.phar \
             -o "$RUNNER_TEMP/wp-cli/wp"
           chmod +x "$RUNNER_TEMP/wp-cli/wp"
           printf '%s\n' "$RUNNER_TEMP/wp-cli" >> "$GITHUB_PATH"

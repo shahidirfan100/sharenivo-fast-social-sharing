@@ -4,7 +4,8 @@ const { chromium } = require('playwright');
 async function verifyDashboard() {
 	const browser = await chromium.launch();
 	try {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 950 } });
+		const context = await browser.newContext({ viewport: { width: 1280, height: 950 } });
+		const page = await context.newPage();
 		const pageErrors = [];
 		page.on('pageerror', error => pageErrors.push(error.message));
 		await page.goto('http://127.0.0.1:8080/wp-login.php');
@@ -105,7 +106,7 @@ async function verifyDashboard() {
 		assert.equal(upgraded.schema_version, configuration.schema_version);
 		assert.deepEqual(upgraded.network_order, configuration.network_order);
 
-		const editor = await page.context().newPage();
+		const editor = await context.newPage();
 		for (const type of ['post', 'page']) {
 			await editor.goto('http://127.0.0.1:8080/wp-admin/post-new.php?post_type=' + type, { waitUntil: 'domcontentloaded' });
 			assert.equal(await editor.locator('body').evaluate((body, key) => body.classList.contains('post-type-' + key), type), true);

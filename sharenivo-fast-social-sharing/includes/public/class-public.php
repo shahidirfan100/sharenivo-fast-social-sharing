@@ -75,6 +75,8 @@ class PublicDisplay {
 			$this->asset_version( 'assets/js/block.js' ),
 			true
 		);
+		$api_version = version_compare( get_bloginfo( 'version' ), '6.3', '>=' ) ? 3 : 2;
+		wp_add_inline_script( 'sharenivo-block-editor', 'window.sharenivoBlockApiVersion = ' . $api_version . ';', 'before' );
 		wp_register_style(
 			'sharenivo-public',
 			SHARENIVO_PLUGIN_URL . 'assets/css/public.css',
@@ -93,7 +95,7 @@ class PublicDisplay {
 		}
 
 		$args = array(
-			'api_version'     => 2,
+			'api_version'     => $api_version,
 			'editor_script'   => 'sharenivo-block-editor',
 			'editor_style'    => 'sharenivo-block-editor',
 			'style'           => 'sharenivo-public',

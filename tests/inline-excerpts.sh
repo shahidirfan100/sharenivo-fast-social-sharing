@@ -37,6 +37,12 @@ check_post "$override" 'Custom sharing content remains visible.' 'Custom sharing
 
 # Exercise the upgrade on this disposable WordPress install and restore the browser fixture.
 wp eval '
+$expected = version_compare( get_bloginfo( "version" ), "6.3", ">=" ) ? 3 : 2;
+foreach ( array( "sharenivo/share-buttons", "wssp/share-buttons", "sharenivo/follow-links", "sharenivo/share-quote" ) as $name ) {
+    if ( WP_Block_Type_Registry::get_instance()->get_registered( $name )->api_version !== $expected ) {
+        throw new RuntimeException( "Unexpected block API version for " . $name );
+    }
+}
 $original = get_option( "sharenivo_settings" );
 try {
     update_option( "sharenivo_settings", array( "position" => "inline_top", "networks" => array( "copy" ), "button_gap" => 12 ) );
@@ -58,7 +64,7 @@ try {
 
 # Keep third-party integration checks on the disposable browser job only.
 if [[ "${GITHUB_ACTIONS:-}" == true && "$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" == 8.4 ]]; then
-  wp plugin install wordpress-seo --activate
+  wp plugin install wordpress-seo --version=29.1 --activate
   curl -fsS --max-time 30 "http://127.0.0.1:8080/?p=$auto" -o "$scratch/seo.html"
   grep -q 'yoast-schema-graph' "$scratch/seo.html"
   test "$(grep -o 'property="og:title"' "$scratch/seo.html" | wc -l)" -eq 1

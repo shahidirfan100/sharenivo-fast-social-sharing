@@ -139,6 +139,7 @@ Yes. Controls have accessible names and focus states, popup focus is contained, 
 == Changelog ==
 
 = 2.2.5 =
+* Use Block API v3 in WordPress 6.3 and newer while retaining v2 for earlier supported versions.
 * Return keyboard focus to More when Escape closes its list of sharing links.
 * Load only the two post box styles in supported editors. Skip them on other post types.
 * Reject empty and unrelated JSON imports without overwriting saved settings.

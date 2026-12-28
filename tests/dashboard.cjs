@@ -158,6 +158,19 @@ async function verifyDashboard() {
 				assert.match(await stylesheet.getAttribute('href'), /assets\/css\/metabox\.css/);
 			} else {
 				assert.equal(await stylesheet.count(), 0);
+				await editor.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+				const versions = await editor.evaluate(() => {
+					const names = ['sharenivo/share-buttons', 'wssp/share-buttons', 'sharenivo/follow-links', 'sharenivo/share-quote'];
+					wp.data.dispatch('core/block-editor').insertBlocks([
+						wp.blocks.createBlock(names[0]),
+						wp.blocks.createBlock(names[3], { text: 'Quote preview test' })
+					]);
+					return names.map(name => wp.blocks.getBlockType(name).apiVersion);
+				});
+				assert.deepEqual(versions, [3, 3, 3, 3]);
+				const canvas = editor.frameLocator('iframe[name="editor-canvas"]');
+				await canvas.locator('.sharenivo-block-preview .sharenivo-share').first().waitFor({ state: 'attached' });
+				await canvas.locator('.sharenivo-quote-editor .sharenivo-quote').waitFor({ state: 'attached' });
 			}
 		}
 		await editor.close();

@@ -5,6 +5,8 @@
 	'use strict';
 
 	var el = element.createElement;
+	var useBlockProps = window.wp.blockEditor.useBlockProps;
+	var apiVersion = window.sharenivoBlockApiVersion || 2;
 	var __ = i18n.__;
 	var TextareaControl = window.wp.components.TextareaControl;
 	var SelectControl = window.wp.components.SelectControl;
@@ -14,12 +16,16 @@
 
 	function preview(name, attributes) {
 		return el('div', {className: 'sharenivo-block-preview'},
-			el(ServerSideRender, {block: name, attributes: attributes || {}})
+			el(ServerSideRender.ServerSideRender || ServerSideRender, {block: name, attributes: attributes || {}})
 		);
 	}
 
+	function shareEdit(props) {
+		return el('div', useBlockProps(), preview(props.name));
+	}
+
 	function quoteEdit(props) {
-		return el('div', {className: 'sharenivo-quote-editor'},
+		return el('div', useBlockProps({className: 'sharenivo-quote-editor'}),
 			el(TextareaControl, {
 				label: __('Quote text', 'sharenivo-fast-social-sharing'),
 				value: props.attributes.text || '',
@@ -42,42 +48,42 @@
 	}
 
 	blocks.registerBlockType('sharenivo/share-buttons', {
-		apiVersion: 2,
+		apiVersion: apiVersion,
 		title: __('ShareNivo Share Buttons', 'sharenivo-fast-social-sharing'),
 		description: __('Display the configured social sharing buttons.', 'sharenivo-fast-social-sharing'),
 		icon: icon,
 		category: 'widgets',
 		keywords: [__('share', 'sharenivo-fast-social-sharing'), __('social', 'sharenivo-fast-social-sharing')],
 		supports: {html: false, multiple: true},
-		edit: function () { return preview('sharenivo/share-buttons'); },
+		edit: shareEdit,
 		save: function () { return null; }
 	});
 
 	blocks.registerBlockType('sharenivo/follow-links', {
-		apiVersion: 2,
+		apiVersion: apiVersion,
 		title: __('ShareNivo Follow Links', 'sharenivo-fast-social-sharing'),
 		description: __('Display the social profiles configured in ShareNivo.', 'sharenivo-fast-social-sharing'),
 		icon: icon,
 		category: 'widgets',
 		keywords: [__('follow', 'sharenivo-fast-social-sharing'), __('social', 'sharenivo-fast-social-sharing')],
 		supports: {html: false, multiple: true},
-		edit: function () { return preview('sharenivo/follow-links'); },
+		edit: shareEdit,
 		save: function () { return null; }
 	});
 
 	blocks.registerBlockType('wssp/share-buttons', {
-		apiVersion: 2,
+		apiVersion: apiVersion,
 		title: __('ShareNivo Share Buttons (Legacy)', 'sharenivo-fast-social-sharing'),
 		description: __('Compatibility block for existing ShareNova content.', 'sharenivo-fast-social-sharing'),
 		icon: icon,
 		category: 'widgets',
 		supports: {html: false, inserter: false},
-		edit: function () { return preview('wssp/share-buttons'); },
+		edit: shareEdit,
 		save: function () { return null; }
 	});
 
 	blocks.registerBlockType('sharenivo/share-quote', {
-		apiVersion: 2,
+		apiVersion: apiVersion,
 		title: __('ShareNivo Click-to-Share Quote', 'sharenivo-fast-social-sharing'),
 		description: __('Create an accessible quote that visitors can share on X.', 'sharenivo-fast-social-sharing'),
 		icon: icon,

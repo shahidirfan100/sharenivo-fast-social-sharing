@@ -12,7 +12,7 @@ Fast, privacy-first social sharing and follow tools with flexible placements, sm
 
 == Description ==
 
-ShareNivo adds polished social sharing without loading social SDKs, remote fonts, tracking pixels, analytics beacons, or share-count APIs. Its frontend uses one local stylesheet and one small local script, loaded only when ShareNivo can produce output.
+ShareNivo adds sharing buttons without loading social SDKs, remote fonts, tracking pixels, analytics beacons, or share-count APIs. The plugin can load one local stylesheet and one local script on eligible pages, even when no buttons appear.
 
 = Video walkthrough =
 
@@ -133,6 +133,11 @@ Yes. Legacy settings, the `[sharenova_share]` shortcode, the `sharenova_display_
 Yes. Controls have accessible names and focus states, popup focus is contained, Escape closes transient interfaces, status messages use live regions, and motion is minimized when the operating system requests reduced motion.
 
 == Changelog ==
+
+= Unreleased =
+* Reject empty and unrelated JSON imports without overwriting saved settings.
+* Show the tab containing the first invalid field when saving.
+* Improve active tab contrast and name the network in each reorder control.
 
 = 2.2.4 =
 * Fix a crash on posts and pages that use inline sharing without a manual excerpt.

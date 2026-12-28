@@ -90,11 +90,13 @@ class Admin {
 			'sharenivo-admin',
 			'sharenivoAdmin',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'saving'  => __( 'Saving…', 'sharenivo-fast-social-sharing' ),
-				'saved'   => __( 'Settings saved.', 'sharenivo-fast-social-sharing' ),
-				'error'   => __( 'Could not save. Please try again.', 'sharenivo-fast-social-sharing' ),
-				'copied'  => __( 'Copied.', 'sharenivo-fast-social-sharing' ),
+				'moveUp'   => __( 'Move up', 'sharenivo-fast-social-sharing' ),
+				'moveDown' => __( 'Move down', 'sharenivo-fast-social-sharing' ),
+				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+				'saving'   => __( 'Saving…', 'sharenivo-fast-social-sharing' ),
+				'saved'    => __( 'Settings saved.', 'sharenivo-fast-social-sharing' ),
+				'error'    => __( 'Could not save. Please try again.', 'sharenivo-fast-social-sharing' ),
+				'copied'   => __( 'Copied.', 'sharenivo-fast-social-sharing' ),
 			)
 		);
 	}

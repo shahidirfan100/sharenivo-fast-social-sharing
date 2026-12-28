@@ -1,5 +1,13 @@
 # ShareNivo roadmap
 
+## December 28 review
+
+**In review, unreleased.** Verify that an invalid field opens its tab, a rejected import preserves the stored configuration, and a real export still reloads. Check that network reorder buttons identify the network and retain focus. The active tab text measured 4.38:1 against its tinted background. The revised color measures 5.13:1.
+
+**Next performance check.** [Scriptless Social Sharing](https://wordpress.org/plugins/scriptless-social-sharing/) uses plain links without JavaScript. [AddToAny](https://wordpress.org/plugins/add-to-any/) supports floating bars with configurable breakpoints. Compare the same post, theme and selected networks before making a speed claim. ShareNivo’s public CSS and JS total 31,208 bytes on disk in 2.2.4. Record compressed transfer size separately. Test manual actions and widgets before narrowing asset loading. An eligible post currently requests assets even when all automatic placements are off.
+
+**Before release.** Recheck a schema 2 export, a current export, a rejected import and an ordinary save. Keep the existing option names and schema 3. Roll back by restoring the previous plugin files. No database migration is planned.
+
 ## WordPress.org priorities for 12 December 2026
 
 GitHub readme stable tag **2.2.4**. [Directory snapshot](https://wordpress.org/plugins/sharenivo-fast-social-sharing/) **2.2.4**, fewer than 10 active installations.
@@ -34,7 +42,7 @@ Record the first 20 WordPress.org results for “WordPress share buttons without
 
 ## Verify before each release
 
-- Verify settings import, keyboard focus, and uninstall cleanup. Evidence: the existing import handler leaves stale controls, reorder moves the focused DOM node, and uninstall omits the plugin's share metadata.
+- Verify settings import, keyboard focus, and uninstall cleanup. These were corrected in 2.2.3. Keep the regression checks in the release workflow.
 - Verify the installed ZIP, dashboard keyboard and mobile behavior, and the release asset screenshots before publishing. Evidence: the dashboard browser test covers one reference configuration; it does not cover every placement and theme.
 
 ## Next (version pending)

@@ -381,9 +381,9 @@ class Settings {
 			'networks'           => Networks::sanitize_network_list( $media['networks'] ?? array() ),
 		);
 
-		$brand_bg    = sanitize_hex_color( $style['brand_bg'] ?? $defaults['style']['brand_bg'] );
-		$brand_hover = sanitize_hex_color( $style['brand_hover'] ?? $defaults['style']['brand_hover'] );
-		$icon_color  = sanitize_hex_color( $style['icon_color'] ?? $defaults['style']['icon_color'] );
+		$brand_bg    = is_string( $style['brand_bg'] ?? null ) ? sanitize_hex_color( $style['brand_bg'] ) : null;
+		$brand_hover = is_string( $style['brand_hover'] ?? null ) ? sanitize_hex_color( $style['brand_hover'] ) : null;
+		$icon_color  = is_string( $style['icon_color'] ?? null ) ? sanitize_hex_color( $style['icon_color'] ) : null;
 
 		$clean['style'] = array(
 			'shape'        => self::allow_value( $style['shape'] ?? '', $shape_options, 'rounded' ),
@@ -633,6 +633,36 @@ class Settings {
 	}
 
 	/**
+	 * Reject unrelated JSON before the form sanitizer treats missing switches as off.
+	 *
+	 * @param string $json ShareNivo export.
+	 * @return array|null
+	 */
+	private static function decode_export( $json ) {
+		$data = json_decode( $json, true );
+		if ( ! is_array( $data ) || ! is_bool( $data['enabled'] ?? null ) ||
+			! is_int( $data['schema_version'] ?? null ) ||
+			$data['schema_version'] < 2 || $data['schema_version'] > SHARENIVO_SCHEMA_VERSION ) {
+			return null;
+		}
+
+		foreach ( array( 'networks', 'post_types', 'locations', 'style', 'follow' ) as $section ) {
+			if ( ! is_array( $data[ $section ] ?? null ) ) {
+				return null;
+			}
+		}
+		if ( empty( $data['locations']['inline'] ) || ! is_array( $data['locations']['inline'] ) ) {
+			return null;
+		}
+		foreach ( array( 'brand_bg', 'brand_hover', 'icon_color' ) as $color ) {
+			if ( ! is_string( $data['style'][ $color ] ?? null ) ) {
+				return null;
+			}
+		}
+		return $data;
+	}
+
+	/**
 	 * AJAX settings save handler.
 	 */
 	public static function ajax_save_settings() {
@@ -647,9 +677,9 @@ class Settings {
 		$import_json = isset( $_POST['sharenivo_import_json'] ) && is_string( $_POST['sharenivo_import_json'] ) ? wp_unslash( $_POST['sharenivo_import_json'] ) : '';
 
 		if ( '' !== trim( $import_json ) ) {
-			$imported = json_decode( $import_json, true );
+			$imported = self::decode_export( $import_json );
 			if ( ! is_array( $imported ) ) {
-				wp_send_json_error( array( 'message' => __( 'The import JSON is invalid.', 'sharenivo-fast-social-sharing' ) ), 400 );
+				wp_send_json_error( array( 'message' => __( 'Paste a complete ShareNivo 2.x JSON export. No settings were changed.', 'sharenivo-fast-social-sharing' ) ), 400 );
 			}
 			$input = $imported;
 		}
@@ -681,9 +711,9 @@ class Settings {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode the JSON first, then sanitize the configuration fields.
 		$import_json = isset( $_POST['sharenivo_import_json'] ) && is_string( $_POST['sharenivo_import_json'] ) ? wp_unslash( $_POST['sharenivo_import_json'] ) : '';
 		if ( '' !== trim( $import_json ) ) {
-			$imported = json_decode( $import_json, true );
+			$imported = self::decode_export( $import_json );
 			if ( ! is_array( $imported ) ) {
-				wp_die( esc_html__( 'The import JSON is invalid.', 'sharenivo-fast-social-sharing' ) );
+				wp_die( esc_html__( 'Paste a complete ShareNivo 2.x JSON export. No settings were changed.', 'sharenivo-fast-social-sharing' ) );
 			}
 			$input = $imported;
 		}

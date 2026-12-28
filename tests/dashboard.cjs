@@ -47,13 +47,32 @@ async function verifyDashboard() {
 		assert.deepEqual((await order.inputValue()).split(','), [before[1], before[0], ...before.slice(2)]);
 		assert.equal(await page.locator('#sharenivo-order-list li').nth(1).getByRole('button', { name: 'Move down' }).evaluate(button => document.activeElement === button), true);
 
+		const save = page.getByRole('button', { name: 'Save ShareNivo settings' });
+		await page.getByRole('tab', { name: 'Design' }).click();
+		const gap = page.locator('[name="sharenivo_settings[style][gap]"]');
+		const previousGap = await gap.inputValue();
+		await gap.fill('31');
+		await overview.click();
+		await save.click();
+		assert.equal(await gap.evaluate(input => input === document.activeElement), true);
+		await gap.fill(previousGap);
+
 		await page.getByRole('tab', { name: 'Advanced' }).click();
 		const configuration = JSON.parse(await page.locator('.sharenivo-export').inputValue());
 		const importField = page.locator('[name="sharenivo_import_json"]');
 		assert.equal(configuration.enabled, true);
+		for (const invalid of [{}, [], { ...configuration, style: { ...configuration.style, brand_bg: [] } }]) {
+			await importField.fill(JSON.stringify(invalid));
+			const result = page.waitForResponse(response => response.url().endsWith('/admin-ajax.php') &&
+				response.request().postData()?.includes('sharenivo_save_settings_action'));
+			await save.click();
+			assert.equal((await result).status(), 400);
+			await page.locator('.sharenivo-savebar__message.is-error').waitFor();
+		}
+		await page.reload();
+		assert.deepEqual(JSON.parse(await page.locator('.sharenivo-export').inputValue()), configuration);
 		configuration.enabled = false;
 		await importField.fill(JSON.stringify(configuration));
-		const save = page.getByRole('button', { name: 'Save ShareNivo settings' });
 		const reloaded = page.waitForEvent('load');
 		await save.click();
 		await reloaded;

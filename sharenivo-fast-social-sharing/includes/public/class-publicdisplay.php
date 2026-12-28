@@ -183,7 +183,7 @@ class PublicDisplay {
 				'copySuccess' => __( 'Link copied.', 'sharenivo-fast-social-sharing' ),
 				'copyError'   => __( 'Copy failed. Please copy the address from your browser.', 'sharenivo-fast-social-sharing' ),
 				'media'       => array(
-					'enabled'            => $this->automatic_location_enabled( 'media' ),
+					'enabled'           => $this->automatic_location_enabled( 'media' ),
 					'minWidth'          => absint( $this->settings['locations']['media']['min_width'] ),
 					'minHeight'         => absint( $this->settings['locations']['media']['min_height'] ),
 					'imageSource'       => $this->settings['locations']['media']['image_source'],
@@ -247,11 +247,22 @@ class PublicDisplay {
 	 * @return string
 	 */
 	public function share_shortcode( $attributes = array() ) {
-		$attributes = shortcode_atts( array( 'location' => 'inline', 'post_id' => 0, 'networks' => '' ), $attributes, 'sharenivo_share' );
+		$attributes = shortcode_atts(
+			array(
+				'location' => 'inline',
+				'post_id'  => 0,
+				'networks' => '',
+			),
+			$attributes,
+			'sharenivo_share'
+		);
 		$location   = sanitize_key( $attributes['location'] );
 		$location   = in_array( $location, array( 'inline', 'floating', 'sticky' ), true ) ? $location : 'inline';
-		$post_id    = absint( $attributes['post_id'] ) ?: get_the_ID();
-		$networks   = '' !== trim( (string) $attributes['networks'] ) ? preg_split( '/[\s,]+/', sanitize_text_field( $attributes['networks'] ) ) : array();
+		$post_id    = absint( $attributes['post_id'] );
+		if ( ! $post_id ) {
+			$post_id = get_the_ID();
+		}
+		$networks = '' !== trim( (string) $attributes['networks'] ) ? preg_split( '/[\s,]+/', sanitize_text_field( $attributes['networks'] ) ) : array();
 		return ! empty( $this->settings['enabled'] ) ? $this->renderer->render_share( $location, $post_id, $networks ) : '';
 	}
 
@@ -263,10 +274,27 @@ class PublicDisplay {
 	 * @return string
 	 */
 	public function quote_shortcode( $attributes = array(), $content = '' ) {
-		$attributes = shortcode_atts( array( 'text' => '', 'style' => 'card', 'post_id' => 0 ), $attributes, 'sharenivo_quote' );
+		$attributes = shortcode_atts(
+			array(
+				'text'    => '',
+				'style'   => 'card',
+				'post_id' => 0,
+			),
+			$attributes,
+			'sharenivo_quote'
+		);
 		$text       = trim( $attributes['text'] ? $attributes['text'] : $content );
-		$post_id    = absint( $attributes['post_id'] ) ?: get_the_ID();
-		return ! empty( $this->settings['enabled'] ) ? $this->renderer->render_quote( array( 'text' => $text, 'style' => $attributes['style'] ), $post_id ) : '';
+		$post_id    = absint( $attributes['post_id'] );
+		if ( ! $post_id ) {
+			$post_id = get_the_ID();
+		}
+		return ! empty( $this->settings['enabled'] ) ? $this->renderer->render_quote(
+			array(
+				'text'  => $text,
+				'style' => $attributes['style'],
+			),
+			$post_id
+		) : '';
 	}
 
 	/**
@@ -411,13 +439,13 @@ class PublicDisplay {
 		}
 
 		$tags = array(
-			'og:title'       => $context['title'],
-			'og:description' => $context['description'],
-			'og:url'         => $context['url'],
-			'og:type'        => 'article',
-			'twitter:title'  => $context['title'],
+			'og:title'            => $context['title'],
+			'og:description'      => $context['description'],
+			'og:url'              => $context['url'],
+			'og:type'             => 'article',
+			'twitter:title'       => $context['title'],
 			'twitter:description' => $context['description'],
-			'twitter:card'   => $context['featured_image'] ? 'summary_large_image' : 'summary',
+			'twitter:card'        => $context['featured_image'] ? 'summary_large_image' : 'summary',
 		);
 		if ( $context['featured_image'] ) {
 			$tags['og:image']      = $context['featured_image'];

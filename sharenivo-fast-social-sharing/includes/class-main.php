@@ -52,8 +52,8 @@ class Main {
 		require_once SHARENIVO_PLUGIN_DIR . 'includes/class-renderer.php';
 		require_once SHARENIVO_PLUGIN_DIR . 'includes/admin/class-admin.php';
 		require_once SHARENIVO_PLUGIN_DIR . 'includes/admin/class-settings.php';
-		require_once SHARENIVO_PLUGIN_DIR . 'includes/public/class-follow-widget.php';
-		require_once SHARENIVO_PLUGIN_DIR . 'includes/public/class-public.php';
+		require_once SHARENIVO_PLUGIN_DIR . 'includes/public/class-followwidget.php';
+		require_once SHARENIVO_PLUGIN_DIR . 'includes/public/class-publicdisplay.php';
 	}
 
 	/**

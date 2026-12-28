@@ -32,12 +32,20 @@ async function verifyDashboard() {
 		const context = await browser.newContext({ viewport: { width: 1280, height: 950 } });
 		const page = await context.newPage();
 		const pageErrors = [];
-		await observe(page, 'Settings', pageErrors);
+		const baseline = process.argv.includes('--without-plugin');
+		await observe(page, baseline ? 'Core baseline' : 'Settings', pageErrors);
 		await page.goto('http://127.0.0.1:8080/wp-login.php');
 		await page.locator('#user_login').fill('admin');
 		await page.locator('#user_pass').fill('local-ci-only');
 		await page.locator('#wp-submit').click();
 		await page.waitForURL('**/wp-admin/**');
+		if (baseline) {
+			await page.goto('http://127.0.0.1:8080/wp-admin/post-new.php?post_type=page');
+			await page.frameLocator('iframe[name="editor-canvas"]').locator('body').waitFor();
+			assert.equal(await page.evaluate(() => !!wp.blocks.getBlockType('sharenivo/share-buttons')), false);
+			assert.deepEqual(pageErrors, []);
+			return;
+		}
 		await page.goto('http://127.0.0.1:8080/wp-admin/options-general.php?page=sharenivo');
 
 		const overview = page.getByRole('tab', { name: 'Overview' });

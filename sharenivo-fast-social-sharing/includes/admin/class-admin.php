@@ -141,10 +141,10 @@ class Admin {
 	 * @param \WP_Post $post Current post.
 	 */
 	public function render_meta_box( $post ) {
-		$value     = get_post_meta( $post->ID, '_sharenivo_override', true );
-		$value     = is_array( $value ) ? $value : array();
-		$mode      = isset( $value['mode'] ) ? sanitize_key( $value['mode'] ) : 'inherit';
-		$locations = isset( $value['locations'] ) && is_array( $value['locations'] ) ? $value['locations'] : array();
+		$value      = get_post_meta( $post->ID, '_sharenivo_override', true );
+		$value      = is_array( $value ) ? $value : array();
+		$mode       = isset( $value['mode'] ) ? sanitize_key( $value['mode'] ) : 'inherit';
+		$locations  = isset( $value['locations'] ) && is_array( $value['locations'] ) ? $value['locations'] : array();
 		$share_meta = Share_Meta::get( $post->ID );
 
 		wp_nonce_field( 'sharenivo_save_post_settings', 'sharenivo_post_nonce' );
@@ -201,13 +201,13 @@ class Admin {
 			return;
 		}
 
-		$mode = isset( $_POST['sharenivo_override']['mode'] ) ? sanitize_key( wp_unslash( $_POST['sharenivo_override']['mode'] ) ) : 'inherit';
+		$mode      = isset( $_POST['sharenivo_override']['mode'] ) ? sanitize_key( wp_unslash( $_POST['sharenivo_override']['mode'] ) ) : 'inherit';
 		$mode      = in_array( $mode, array( 'inherit', 'disabled', 'custom' ), true ) ? $mode : 'inherit';
 		$allowed   = array( 'floating', 'inline', 'sticky', 'popup', 'flyin', 'media' );
 		$locations = isset( $_POST['sharenivo_override']['locations'] ) && is_array( $_POST['sharenivo_override']['locations'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['sharenivo_override']['locations'] ) ) : array();
 		$locations = array_values( array_intersect( $allowed, $locations ) );
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each allowlisted field is type-checked and sanitized below before storage.
-		$share_meta_raw = isset( $_POST['sharenivo_share_meta'] ) && is_array( $_POST['sharenivo_share_meta'] ) ? wp_unslash( $_POST['sharenivo_share_meta'] ) : array();
+		$share_meta_raw   = isset( $_POST['sharenivo_share_meta'] ) && is_array( $_POST['sharenivo_share_meta'] ) ? wp_unslash( $_POST['sharenivo_share_meta'] ) : array();
 		$share_meta_input = array(
 			'title'                 => isset( $share_meta_raw['title'] ) && is_string( $share_meta_raw['title'] ) ? sanitize_text_field( $share_meta_raw['title'] ) : '',
 			'description'           => isset( $share_meta_raw['description'] ) && is_string( $share_meta_raw['description'] ) ? sanitize_textarea_field( $share_meta_raw['description'] ) : '',

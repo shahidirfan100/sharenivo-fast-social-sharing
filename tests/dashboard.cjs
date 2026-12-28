@@ -1,13 +1,38 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
+// Keep query strings, cookies and form values out of CI logs.
+async function observe(page, screen, errors) {
+	const session = await page.context().newCDPSession(page);
+	await session.send('Network.enable');
+	await session.send('Network.setCacheDisabled', { cacheDisabled: true });
+	session.on('Network.responseReceived', ({ response }) => {
+		const path = new URL(response.url).pathname;
+		if (path.includes('/plugins/sharenivo-fast-social-sharing/')) {
+			console.log(screen, response.status, path);
+			if (response.status >= 400) errors.push(path);
+		}
+	});
+	page.on('requestfailed', request => {
+		const path = new URL(request.url()).pathname;
+		if (path.includes('/plugins/sharenivo-fast-social-sharing/')) errors.push(path);
+	});
+	page.on('pageerror', error => errors.push(screen + ': ' + error.name));
+	page.on('console', message => {
+		if (!['error', 'warning'].includes(message.type())) return;
+		const source = message.location().url.split('?')[0];
+		console.log(screen, message.type(), source, message.text().split('?')[0].slice(0, 100));
+		if (source.includes('/plugins/sharenivo-fast-social-sharing/')) errors.push(source);
+	});
+}
+
 async function verifyDashboard() {
 	const browser = await chromium.launch();
 	try {
 		const context = await browser.newContext({ viewport: { width: 1280, height: 950 } });
 		const page = await context.newPage();
 		const pageErrors = [];
-		page.on('pageerror', error => pageErrors.push(error.message));
+		await observe(page, 'Settings', pageErrors);
 		await page.goto('http://127.0.0.1:8080/wp-login.php');
 		await page.locator('#user_login').fill('admin');
 		await page.locator('#user_pass').fill('local-ci-only');
@@ -31,6 +56,7 @@ async function verifyDashboard() {
 		}
 
 		const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+		await observe(mobile, 'Public', pageErrors);
 		const requests = [];
 		mobile.on('request', request => requests.push(new URL(request.url())));
 		await mobile.goto('http://127.0.0.1:8080/?p=' + process.env.SHARENIVO_SCREENSHOT_POST);
@@ -45,6 +71,18 @@ async function verifyDashboard() {
 		console.log('Mobile ShareNivo requests', assets.map(url => url.pathname));
 		assert.ok(assets.some(url => url.pathname.endsWith('/public.js')));
 		assert.deepEqual(requests.filter(url => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1').map(url => url.hostname), []);
+		assert.equal(await mobile.locator('meta[property="og:title"]').count(), 1);
+		const more = inline.locator('.sharenivo-button--more');
+		await more.press('Enter');
+		const copy = inline.locator('[data-sharenivo-copy]');
+		await copy.waitFor({ state: 'visible' });
+		await copy.press('Escape');
+		assert.equal(await more.getAttribute('aria-expanded'), 'false');
+		assert.equal(await more.evaluate(button => document.activeElement === button), true);
+		for (const width of [320, 782, 1280]) {
+			await mobile.setViewportSize({ width, height: 844 });
+			assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Overflow at ' + width);
+		}
 		await mobile.close();
 
 		await overview.click();
@@ -88,6 +126,10 @@ async function verifyDashboard() {
 		const form = page.locator('.sharenivo-settings-form');
 		const fields = await form.evaluate(element => Object.fromEntries(new FormData(element)));
 		const endpoint = await form.getAttribute('action');
+		const stale = await page.request.post(endpoint, {
+			form: { ...fields, sharenivo_settings_nonce: '' }, maxRedirects: 0
+		});
+		assert.equal(stale.status(), 403);
 		const rejected = await page.request.post(endpoint, {
 			form: { ...fields, sharenivo_import_json: '{}' }, maxRedirects: 0
 		});
@@ -107,6 +149,7 @@ async function verifyDashboard() {
 		assert.deepEqual(upgraded.network_order, configuration.network_order);
 
 		const editor = await context.newPage();
+		await observe(editor, 'Editor', pageErrors);
 		for (const type of ['post', 'page']) {
 			await editor.goto('http://127.0.0.1:8080/wp-admin/post-new.php?post_type=' + type, { waitUntil: 'domcontentloaded' });
 			assert.equal(await editor.locator('body').evaluate((body, key) => body.classList.contains('post-type-' + key), type), true);
@@ -129,6 +172,18 @@ async function verifyDashboard() {
 		assert.equal(JSON.parse(await page.locator('.sharenivo-export').inputValue()).enabled, false);
 		await overview.click();
 		assert.equal(await page.locator('[name="sharenivo_settings[enabled]"][type="checkbox"]').isChecked(), false);
+
+		const saved = page.waitForResponse(response => response.url().endsWith('/admin-ajax.php') &&
+			response.request().postData()?.includes('sharenivo_save_settings_action'));
+		await save.click();
+		assert.equal((await (await saved).json()).success, true);
+		await page.reload();
+		assert.equal(JSON.parse(await page.locator('.sharenivo-export').inputValue()).enabled, false);
+		const disabled = await browser.newPage();
+		await observe(disabled, 'Disabled', pageErrors);
+		await disabled.goto('http://127.0.0.1:8080/?p=' + process.env.SHARENIVO_SCREENSHOT_POST);
+		assert.equal(await disabled.locator('script#sharenivo-public-js, .sharenivo-share').count(), 0);
+		await disabled.close();
 
 		await page.setViewportSize({ width: 390, height: 844 });
 		assert.ok(await page.locator('.sharenivo-admin').evaluate(element => element.scrollWidth <= element.clientWidth + 1));

@@ -4,7 +4,7 @@
 
 **In review, unreleased.** Verify that an invalid field opens its tab, a rejected import preserves the stored configuration, and a real export still reloads. Check that network reorder buttons identify the network and retain focus. The active tab text measured 4.38:1 against its tinted background. The revised color measures 5.13:1.
 
-**Current cost.** ShareNivo’s public CSS and JS total 31,208 bytes on disk in 2.2.4. Record compressed transfer size separately. Test manual actions and widgets before narrowing asset loading. An eligible post currently requests assets even when all automatic placements are off.
+**Current cost.** ShareNivo’s public CSS and JS total 31,208 bytes on disk in 2.2.4 and 31,325 bytes in the 2.2.5 candidate after restoring More button focus. Record compressed transfer size separately. Test manual actions and widgets before narrowing asset loading. An eligible post currently requests assets even when all automatic placements are off.
 
 **Verified on the branch.** The [WordPress tests](https://github.com/shahidirfan100/sharenivo-fast-social-sharing/actions/runs/52340127592) exercised a legacy upgrade, repeated schema normalization, a synthetic schema 2 import, a current export and rejected imports. The mobile post loaded public.css and public.js with no off-site HTTP requests during the test. This result covers one theme and one set of placements.
 

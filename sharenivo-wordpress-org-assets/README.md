@@ -9,7 +9,7 @@ Included files:
 - `icon-256x256.png`
 - `banner-772x250.png`
 - `banner-1544x500.png`
-- `screenshot-1.png` through `screenshot-5.png`
+- `screenshot-1.png` through `screenshot-6.png`
 
 The matching screenshot captions are already included in the updated plugin `readme.txt`.
 

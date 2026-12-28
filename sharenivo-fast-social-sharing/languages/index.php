@@ -1,1 +1,6 @@
-<?php // Silence is golden.
+<?php
+/**
+ * Prevent directory listing.
+ *
+ * @package ShareNivo
+ */

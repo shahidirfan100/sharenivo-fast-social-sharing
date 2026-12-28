@@ -11,7 +11,7 @@
 		return element && element.closest ? element.closest(selector) : null;
 	}
 
-	function closeMoreMenus(except) {
+	function closeMoreMenus(except, restoreFocus) {
 		document.querySelectorAll('.sharenivo-button--more[aria-expanded="true"]').forEach(function (button) {
 			if (except === button) {
 				return;
@@ -19,6 +19,9 @@
 			button.setAttribute('aria-expanded', 'false');
 			var panel = document.getElementById(button.getAttribute('aria-controls'));
 			if (panel) {
+				if (restoreFocus && panel.contains(document.activeElement)) {
+					button.focus();
+				}
 				panel.hidden = true;
 			}
 		});
@@ -284,7 +287,7 @@
 
 	document.addEventListener('keydown', function (event) {
 		if (event.key === 'Escape') {
-			closeMoreMenus();
+			closeMoreMenus(null, true);
 			document.querySelectorAll('[data-sharenivo-prompt].is-visible').forEach(hidePrompt);
 		}
 		if (event.key === 'Tab') {

@@ -34,3 +34,40 @@ check_post() {
 check_post "$auto" 'Automatic content remains visible.' 'Automatic content remains visible.'
 check_post "$manual" 'Manual content remains visible.' 'Manual excerpt remains selected.'
 check_post "$override" 'Custom sharing content remains visible.' 'Custom sharing description remains selected.'
+
+# Exercise the upgrade on this disposable WordPress install and restore the browser fixture.
+wp eval '
+$expected = version_compare( get_bloginfo( "version" ), "6.3", ">=" ) ? 3 : 2;
+foreach ( array( "sharenivo/share-buttons", "wssp/share-buttons", "sharenivo/follow-links", "sharenivo/share-quote" ) as $name ) {
+    if ( WP_Block_Type_Registry::get_instance()->get_registered( $name )->api_version !== $expected ) {
+        throw new RuntimeException( "Unexpected block API version for " . $name );
+    }
+}
+$original = get_option( "sharenivo_settings" );
+try {
+    update_option( "sharenivo_settings", array( "position" => "inline_top", "networks" => array( "copy" ), "button_gap" => 12 ) );
+    $settings = ShareNivo\Settings::get_settings();
+    if ( "top" !== $settings["locations"]["inline"]["position"] || array( "copy" ) !== $settings["networks"] || 12 !== $settings["style"]["gap"] ) {
+        throw new RuntimeException( "Legacy settings changed during migration" );
+    }
+    $settings["schema_version"] = 2;
+    unset( $settings["social_meta"] );
+    update_option( "sharenivo_settings", $settings );
+    $current = ShareNivo\Settings::get_settings();
+    if ( SHARENIVO_SCHEMA_VERSION !== get_option( "sharenivo_settings" )["schema_version"] || $current !== ShareNivo\Settings::get_settings() || 12 !== $current["style"]["gap"] ) {
+        throw new RuntimeException( "Settings upgrade did not persist or was not idempotent" );
+    }
+} finally {
+    update_option( "sharenivo_settings", $original, false );
+}
+'
+
+# Keep third-party integration checks on the disposable browser job only.
+if [[ "${GITHUB_ACTIONS:-}" == true && "$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" == 8.4 ]]; then
+  wp plugin install wordpress-seo --version=29.1 --activate
+  curl -fsS --max-time 30 "http://127.0.0.1:8080/?p=$auto" -o "$scratch/seo.html"
+  grep -q 'yoast-schema-graph' "$scratch/seo.html"
+  test "$(grep -o 'property="og:title"' "$scratch/seo.html" | wc -l)" -eq 1
+  test "$(grep -o 'sharenivo-share--inline' "$scratch/seo.html" | wc -l)" -eq 2
+  wp plugin deactivate wordpress-seo
+fi

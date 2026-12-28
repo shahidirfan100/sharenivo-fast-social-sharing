@@ -1,6 +1,8 @@
-# ShareNivo 2.2.2
+# ShareNivo
 
 ShareNivo is a privacy-first WordPress social sharing and follow plugin. It provides flexible placements through original ShareNivo code and design, without social SDKs, analytics beacons, remote assets, or share-count requests.
+
+Import a complete ShareNivo 2.x export under Advanced. A rejected import leaves the saved settings unchanged.
 
 ## Requirements
 

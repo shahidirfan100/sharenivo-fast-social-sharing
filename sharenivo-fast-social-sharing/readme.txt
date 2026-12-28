@@ -4,7 +4,7 @@ Tags: social share, share buttons, social media, privacy, lightweight
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.4
+Stable tag: 2.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Fast, privacy-first social sharing and follow tools with flexible placements, sm
 
 == Description ==
 
-ShareNivo adds polished social sharing without loading social SDKs, remote fonts, tracking pixels, analytics beacons, or share-count APIs. Its frontend uses one local stylesheet and one small local script, loaded only when ShareNivo can produce output.
+ShareNivo adds sharing buttons without loading social SDKs, remote fonts, tracking pixels, analytics beacons, or share-count APIs. The plugin can load one local stylesheet and one local script on eligible pages, even when no buttons appear.
 
 = Video walkthrough =
 
@@ -104,6 +104,10 @@ Email uses the visitor's configured mail application. Copy Link stays in the bro
 
 No. ShareNivo does not fetch counts, load social SDKs, download fonts, or send analytics. A network is contacted only after a visitor clicks its share or follow link.
 
+= Can assets load when no buttons are visible? =
+
+Yes. A post that qualifies for automatic placement can load the local CSS and JavaScript even if every placement is off. Configured follow profiles can also load these files for widgets. Disabling ShareNivo stops its automatic frontend enqueue.
+
 = Why are share counts gone? =
 
 Most networks no longer provide reliable public counters. Fetching counts adds latency, caching work, failure modes, and privacy disclosures. ShareNivo prioritizes speed and predictable output.
@@ -133,6 +137,14 @@ Yes. Legacy settings, the `[sharenova_share]` shortcode, the `sharenova_display_
 Yes. Controls have accessible names and focus states, popup focus is contained, Escape closes transient interfaces, status messages use live regions, and motion is minimized when the operating system requests reduced motion.
 
 == Changelog ==
+
+= 2.2.5 =
+* Use Block API v3 in WordPress 6.3 and newer while retaining v2 for earlier supported versions.
+* Return keyboard focus to More when Escape closes its list of sharing links.
+* Load only the two post box styles in supported editors. Skip them on other post types.
+* Reject empty and unrelated JSON imports without overwriting saved settings.
+* Show the tab containing the first invalid field when saving.
+* Improve active tab contrast and name the network in each reorder control.
 
 = 2.2.4 =
 * Fix a crash on posts and pages that use inline sharing without a manual excerpt.

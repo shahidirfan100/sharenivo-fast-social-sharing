@@ -79,8 +79,8 @@
 		return $('<li>', {'data-network': network})
 			.append($('<span>', {text: label}))
 			.append($('<span>')
-				.append($('<button>', {type: 'button', class: 'sharenivo-order-up', 'aria-label': 'Move up', text: '↑'}))
-				.append($('<button>', {type: 'button', class: 'sharenivo-order-down', 'aria-label': 'Move down', text: '↓'})));
+				.append($('<button>', {type: 'button', class: 'sharenivo-order-up', 'aria-label': (strings.moveUp || 'Move up') + ' ' + label, text: '↑'}))
+				.append($('<button>', {type: 'button', class: 'sharenivo-order-down', 'aria-label': (strings.moveDown || 'Move down') + ' ' + label, text: '↓'})));
 	}
 
 	function syncOrder() {
@@ -186,6 +186,15 @@
 	});
 	$('.sharenivo-copy-export').on('click', function () {
 		copyText($('.sharenivo-export').val(), $('.sharenivo-savebar__message'));
+	});
+
+	// Native validation runs before submit. Reveal the first invalid control so the browser can focus it.
+	$form.each(function () {
+		this.addEventListener('invalid', function (event) {
+			if (event.target === this.querySelector('input:invalid, select:invalid, textarea:invalid')) {
+				activateTab($(event.target).closest('.sharenivo-panel').attr('data-panel'));
+			}
+		}, true);
 	});
 
 	$form.on('submit', function (event) {

@@ -56,9 +56,9 @@ class Renderer {
 			$post_id = absint( get_queried_object_id() );
 		}
 
-		$url   = $post_id ? get_permalink( $post_id ) : home_url( '/' );
-		$title = $post_id ? get_the_title( $post_id ) : wp_get_document_title();
-		$meta  = $post_id ? Share_Meta::get( $post_id ) : array();
+		$url         = $post_id ? get_permalink( $post_id ) : home_url( '/' );
+		$title       = $post_id ? get_the_title( $post_id ) : wp_get_document_title();
+		$meta        = $post_id ? Share_Meta::get( $post_id ) : array();
 		$description = $post_id ? wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_id ) ), 40, '…' ) : '';
 		$description = $meta['description'] ?? $description;
 		$description = $description ? $description : wp_strip_all_tags( get_bloginfo( 'description' ) );
@@ -75,7 +75,7 @@ class Renderer {
 			'x_text'                => wp_strip_all_tags( $meta['x_text'] ?? ( $meta['title'] ?? ( $title ? $title : get_bloginfo( 'name' ) ) ) ),
 			'pinterest_image'       => esc_url_raw( $meta['pinterest_image'] ?? '' ),
 			'pinterest_description' => wp_strip_all_tags( $meta['pinterest_description'] ?? $description ),
-			'featured_image'        => $post_id ? esc_url_raw( get_the_post_thumbnail_url( $post_id, 'full' ) ?: '' ) : '',
+			'featured_image'        => $post_id ? esc_url_raw( (string) get_the_post_thumbnail_url( $post_id, 'full' ) ) : '',
 		);
 	}
 
@@ -187,7 +187,7 @@ class Renderer {
 			$classes[] = 'sharenivo-sticky-align--' . sanitize_html_class( $this->settings['locations']['sticky']['alignment'] );
 		}
 		if ( 'floating' === $location ) {
-			$classes[] = 'sharenivo-side--' . sanitize_html_class( $this->settings['locations']['floating']['side'] );
+			$classes[]       = 'sharenivo-side--' . sanitize_html_class( $this->settings['locations']['floating']['side'] );
 			$mobile_position = $this->settings['locations']['floating']['mobile_position'] ?? 'off';
 			if ( in_array( $mobile_position, array( 'top', 'bottom' ), true ) ) {
 				$classes[] = 'sharenivo-mobile--' . sanitize_html_class( $mobile_position );
@@ -376,7 +376,10 @@ class Renderer {
 		ob_start();
 		?>
 		<div class="sharenivo-follow">
-			<?php if ( $config['heading'] ) : ?><h2 class="sharenivo-follow__heading"><?php echo esc_html( $config['heading'] ); ?></h2><?php endif; ?>
+			<?php
+			if ( $config['heading'] ) :
+				?>
+				<h2 class="sharenivo-follow__heading"><?php echo esc_html( $config['heading'] ); ?></h2><?php endif; ?>
 			<div class="sharenivo-follow__links">
 				<?php
 				foreach ( $config['profiles'] as $network => $profile_url ) :
@@ -450,7 +453,11 @@ class Renderer {
 	 */
 	private static function svg_allowed_html() {
 		return array(
-			'svg'  => array( 'viewbox' => true, 'aria-hidden' => true, 'focusable' => true ),
+			'svg'  => array(
+				'viewbox'     => true,
+				'aria-hidden' => true,
+				'focusable'   => true,
+			),
 			'path' => array( 'd' => true ),
 		);
 	}

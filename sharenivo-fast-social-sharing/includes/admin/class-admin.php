@@ -67,11 +67,19 @@ class Admin {
 			return;
 		}
 
+		if ( $is_editor ) {
+			$screen = get_current_screen();
+			if ( ! $screen || ! in_array( $screen->post_type, $this->meta_box_post_types(), true ) ) {
+				return;
+			}
+		}
+
+		$stylesheet = $is_settings ? 'assets/css/admin.css' : 'assets/css/metabox.css';
 		wp_enqueue_style(
 			'sharenivo-admin',
-			SHARENIVO_PLUGIN_URL . 'assets/css/admin.css',
+			SHARENIVO_PLUGIN_URL . $stylesheet,
 			$is_settings ? array( 'wp-color-picker' ) : array(),
-			$this->asset_version( 'assets/css/admin.css' )
+			$this->asset_version( $stylesheet )
 		);
 
 		if ( ! $is_settings ) {
@@ -102,13 +110,20 @@ class Admin {
 	}
 
 	/**
+	 * Get the editor screens that provide placement controls.
+	 *
+	 * @return string[]
+	 */
+	private function meta_box_post_types() {
+		$settings = Settings::get_settings();
+		return ! empty( $settings['post_types'] ) ? $settings['post_types'] : array( 'post', 'page' );
+	}
+
+	/**
 	 * Add the content-level override box to configured public post types.
 	 */
 	public function add_meta_boxes() {
-		$settings   = Settings::get_settings();
-		$post_types = ! empty( $settings['post_types'] ) ? $settings['post_types'] : array( 'post', 'page' );
-
-		foreach ( $post_types as $post_type ) {
+		foreach ( $this->meta_box_post_types() as $post_type ) {
 			add_meta_box(
 				'sharenivo-content-settings',
 				__( 'ShareNivo', 'sharenivo-fast-social-sharing' ),

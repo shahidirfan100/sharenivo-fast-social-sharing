@@ -104,6 +104,10 @@ Email uses the visitor's configured mail application. Copy Link stays in the bro
 
 No. ShareNivo does not fetch counts, load social SDKs, download fonts, or send analytics. A network is contacted only after a visitor clicks its share or follow link.
 
+= Can assets load when no buttons are visible? =
+
+Yes. A post that qualifies for automatic placement can load the local CSS and JavaScript even if every placement is off. Configured follow profiles can also load these files for widgets. Disabling ShareNivo stops its automatic frontend enqueue.
+
 = Why are share counts gone? =
 
 Most networks no longer provide reliable public counters. Fetching counts adds latency, caching work, failure modes, and privacy disclosures. ShareNivo prioritizes speed and predictable output.
@@ -135,6 +139,7 @@ Yes. Controls have accessible names and focus states, popup focus is contained, 
 == Changelog ==
 
 = 2.2.5 =
+* Load only the two post box styles in supported editors. Skip them on other post types.
 * Reject empty and unrelated JSON imports without overwriting saved settings.
 * Show the tab containing the first invalid field when saving.
 * Improve active tab contrast and name the network in each reorder control.

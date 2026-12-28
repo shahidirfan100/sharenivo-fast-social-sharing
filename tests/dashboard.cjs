@@ -94,7 +94,7 @@ async function verifyDashboard() {
 		await page.reload();
 		assert.deepEqual(JSON.parse(await page.locator('.sharenivo-export').inputValue()), configuration);
 
-		const older = { ...configuration, schema_version: 2 };
+		const older = { ...configuration, schema_version: 2, post_types: ['post'] };
 		delete older.social_meta;
 		const accepted = await page.request.post(endpoint, {
 			form: { ...fields, sharenivo_import_json: JSON.stringify(older) }, maxRedirects: 0
@@ -104,6 +104,19 @@ async function verifyDashboard() {
 		const upgraded = JSON.parse(await page.locator('.sharenivo-export').inputValue());
 		assert.equal(upgraded.schema_version, configuration.schema_version);
 		assert.deepEqual(upgraded.network_order, configuration.network_order);
+
+		const editor = await page.context().newPage();
+		for (const type of ['post', 'page']) {
+			await editor.goto('http://127.0.0.1:8080/wp-admin/post-new.php?post_type=' + type, { waitUntil: 'domcontentloaded' });
+			assert.equal(await editor.locator('body').evaluate((body, key) => body.classList.contains('post-type-' + key), type), true);
+			const stylesheet = editor.locator('link#sharenivo-admin-css');
+			if (type === 'post') {
+				assert.match(await stylesheet.getAttribute('href'), /assets\/css\/metabox\.css/);
+			} else {
+				assert.equal(await stylesheet.count(), 0);
+			}
+		}
+		await editor.close();
 
 		configuration.enabled = false;
 		await importField.fill(JSON.stringify(configuration));

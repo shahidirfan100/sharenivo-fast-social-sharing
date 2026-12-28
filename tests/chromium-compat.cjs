@@ -166,7 +166,7 @@ async function frontend(browser, label, path, active) {
 				assert.ok(transferred <= 48 * 1024, 'Plugin frontend transfer exceeded 48 KiB: ' + transferred);
 			} else {
 				assert.equal(await page.locator('.sharenivo-share').count(), 0, 'Unexpected share controls');
-				assert.equal(errors.assets.size, 0, 'Unexpected plugin assets');
+				assert.deepEqual([...errors.assets.values()], [], screen + ': unexpected plugin assets');
 			}
 			await page.screenshot({ path: screen + '.png', animations: 'disabled' });
 			errors.finish();
@@ -196,6 +196,7 @@ async function verify() {
 		}
 		await frontend(browser, 'automatic-post', '/?p=' + process.env.QA_POST, true);
 		await frontend(browser, 'manual-page', '/?page_id=' + process.env.QA_MANUAL, true);
+		await frontend(browser, 'manual-block', '/?page_id=' + process.env.QA_BLOCK, true);
 		await frontend(browser, 'excluded-page', '/?page_id=' + process.env.QA_PLAIN, false);
 		await frontend(browser, 'inactive-home', '/', false);
 	} finally {

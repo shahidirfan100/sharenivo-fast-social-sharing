@@ -26,19 +26,58 @@ class Networks {
 	 */
 	public static function get_share_networks() {
 		$networks = array(
-			'facebook'  => array( 'label' => __( 'Facebook', 'sharenivo-fast-social-sharing' ), 'color' => '#1877f2' ),
-			'x'         => array( 'label' => __( 'X', 'sharenivo-fast-social-sharing' ), 'color' => '#111111' ),
-			'linkedin'  => array( 'label' => __( 'LinkedIn', 'sharenivo-fast-social-sharing' ), 'color' => '#0a66c2' ),
-			'whatsapp'  => array( 'label' => __( 'WhatsApp', 'sharenivo-fast-social-sharing' ), 'color' => '#25d366' ),
-			'pinterest' => array( 'label' => __( 'Pinterest', 'sharenivo-fast-social-sharing' ), 'color' => '#e60023' ),
-			'threads'   => array( 'label' => __( 'Threads', 'sharenivo-fast-social-sharing' ), 'color' => '#111111' ),
-			'bluesky'   => array( 'label' => __( 'Bluesky', 'sharenivo-fast-social-sharing' ), 'color' => '#1185fe' ),
-			'telegram'  => array( 'label' => __( 'Telegram', 'sharenivo-fast-social-sharing' ), 'color' => '#229ed9' ),
-			'reddit'    => array( 'label' => __( 'Reddit', 'sharenivo-fast-social-sharing' ), 'color' => '#ff4500' ),
-			'line'      => array( 'label' => __( 'LINE', 'sharenivo-fast-social-sharing' ), 'color' => '#00b900' ),
-			'snapchat'  => array( 'label' => __( 'Snapchat', 'sharenivo-fast-social-sharing' ), 'color' => '#fffc00' ),
-			'email'     => array( 'label' => __( 'Email', 'sharenivo-fast-social-sharing' ), 'color' => '#64748b' ),
-			'copy'      => array( 'label' => __( 'Copy link', 'sharenivo-fast-social-sharing' ), 'color' => '#3a1f4f' ),
+			'facebook'  => array(
+				'label' => __( 'Facebook', 'sharenivo-fast-social-sharing' ),
+				'color' => '#1877f2',
+			),
+			'x'         => array(
+				'label' => __( 'X', 'sharenivo-fast-social-sharing' ),
+				'color' => '#111111',
+			),
+			'linkedin'  => array(
+				'label' => __( 'LinkedIn', 'sharenivo-fast-social-sharing' ),
+				'color' => '#0a66c2',
+			),
+			'whatsapp'  => array(
+				'label' => __( 'WhatsApp', 'sharenivo-fast-social-sharing' ),
+				'color' => '#25d366',
+			),
+			'pinterest' => array(
+				'label' => __( 'Pinterest', 'sharenivo-fast-social-sharing' ),
+				'color' => '#e60023',
+			),
+			'threads'   => array(
+				'label' => __( 'Threads', 'sharenivo-fast-social-sharing' ),
+				'color' => '#111111',
+			),
+			'bluesky'   => array(
+				'label' => __( 'Bluesky', 'sharenivo-fast-social-sharing' ),
+				'color' => '#1185fe',
+			),
+			'telegram'  => array(
+				'label' => __( 'Telegram', 'sharenivo-fast-social-sharing' ),
+				'color' => '#229ed9',
+			),
+			'reddit'    => array(
+				'label' => __( 'Reddit', 'sharenivo-fast-social-sharing' ),
+				'color' => '#ff4500',
+			),
+			'line'      => array(
+				'label' => __( 'LINE', 'sharenivo-fast-social-sharing' ),
+				'color' => '#00b900',
+			),
+			'snapchat'  => array(
+				'label' => __( 'Snapchat', 'sharenivo-fast-social-sharing' ),
+				'color' => '#fffc00',
+			),
+			'email'     => array(
+				'label' => __( 'Email', 'sharenivo-fast-social-sharing' ),
+				'color' => '#64748b',
+			),
+			'copy'      => array(
+				'label' => __( 'Copy link', 'sharenivo-fast-social-sharing' ),
+				'color' => '#3a1f4f',
+			),
 		);
 
 		/**
@@ -61,8 +100,8 @@ class Networks {
 			if ( ! isset( $filtered[ $key ] ) || ! is_array( $filtered[ $key ] ) ) {
 				continue;
 			}
-			$label = isset( $filtered[ $key ]['label'] ) ? sanitize_text_field( $filtered[ $key ]['label'] ) : $defaults['label'];
-			$color = isset( $filtered[ $key ]['color'] ) ? sanitize_hex_color( $filtered[ $key ]['color'] ) : $defaults['color'];
+			$label         = isset( $filtered[ $key ]['label'] ) ? sanitize_text_field( $filtered[ $key ]['label'] ) : $defaults['label'];
+			$color         = isset( $filtered[ $key ]['color'] ) ? sanitize_hex_color( $filtered[ $key ]['color'] ) : $defaults['color'];
 			$clean[ $key ] = array(
 				'label' => $label ? $label : $defaults['label'],
 				'color' => $color ? $color : $defaults['color'],
@@ -83,18 +122,54 @@ class Networks {
 			$networks['whatsapp']['label'] = __( 'WhatsApp Channel', 'sharenivo-fast-social-sharing' );
 		}
 
-		$networks['instagram'] = array( 'label' => __( 'Instagram', 'sharenivo-fast-social-sharing' ), 'color' => '#e1306c' );
-		$networks['youtube']   = array( 'label' => __( 'YouTube', 'sharenivo-fast-social-sharing' ), 'color' => '#ff0000' );
-		$networks['tiktok']    = array( 'label' => __( 'TikTok', 'sharenivo-fast-social-sharing' ), 'color' => '#111111' );
-		$networks['github']    = array( 'label' => __( 'GitHub', 'sharenivo-fast-social-sharing' ), 'color' => '#24292f' );
-		$networks['mastodon']  = array( 'label' => __( 'Mastodon', 'sharenivo-fast-social-sharing' ), 'color' => '#6364ff' );
-		$networks['snapchat']  = array( 'label' => __( 'Snapchat', 'sharenivo-fast-social-sharing' ), 'color' => '#fffc00' );
-		$networks['twitch']    = array( 'label' => __( 'Twitch', 'sharenivo-fast-social-sharing' ), 'color' => '#9146ff' );
-		$networks['discord']   = array( 'label' => __( 'Discord', 'sharenivo-fast-social-sharing' ), 'color' => '#5865f2' );
-		$networks['patreon']   = array( 'label' => __( 'Patreon', 'sharenivo-fast-social-sharing' ), 'color' => '#ff424d' );
-		$networks['vimeo']     = array( 'label' => __( 'Vimeo', 'sharenivo-fast-social-sharing' ), 'color' => '#1ab7ea' );
-		$networks['medium']    = array( 'label' => __( 'Medium', 'sharenivo-fast-social-sharing' ), 'color' => '#111111' );
-		$networks['substack']  = array( 'label' => __( 'Substack', 'sharenivo-fast-social-sharing' ), 'color' => '#ff6719' );
+		$networks['instagram'] = array(
+			'label' => __( 'Instagram', 'sharenivo-fast-social-sharing' ),
+			'color' => '#e1306c',
+		);
+		$networks['youtube']   = array(
+			'label' => __( 'YouTube', 'sharenivo-fast-social-sharing' ),
+			'color' => '#ff0000',
+		);
+		$networks['tiktok']    = array(
+			'label' => __( 'TikTok', 'sharenivo-fast-social-sharing' ),
+			'color' => '#111111',
+		);
+		$networks['github']    = array(
+			'label' => __( 'GitHub', 'sharenivo-fast-social-sharing' ),
+			'color' => '#24292f',
+		);
+		$networks['mastodon']  = array(
+			'label' => __( 'Mastodon', 'sharenivo-fast-social-sharing' ),
+			'color' => '#6364ff',
+		);
+		$networks['snapchat']  = array(
+			'label' => __( 'Snapchat', 'sharenivo-fast-social-sharing' ),
+			'color' => '#fffc00',
+		);
+		$networks['twitch']    = array(
+			'label' => __( 'Twitch', 'sharenivo-fast-social-sharing' ),
+			'color' => '#9146ff',
+		);
+		$networks['discord']   = array(
+			'label' => __( 'Discord', 'sharenivo-fast-social-sharing' ),
+			'color' => '#5865f2',
+		);
+		$networks['patreon']   = array(
+			'label' => __( 'Patreon', 'sharenivo-fast-social-sharing' ),
+			'color' => '#ff424d',
+		);
+		$networks['vimeo']     = array(
+			'label' => __( 'Vimeo', 'sharenivo-fast-social-sharing' ),
+			'color' => '#1ab7ea',
+		);
+		$networks['medium']    = array(
+			'label' => __( 'Medium', 'sharenivo-fast-social-sharing' ),
+			'color' => '#111111',
+		);
+		$networks['substack']  = array(
+			'label' => __( 'Substack', 'sharenivo-fast-social-sharing' ),
+			'color' => '#ff6719',
+		);
 
 		return $networks;
 	}
@@ -139,16 +214,16 @@ class Networks {
 	 * @return string
 	 */
 	public static function get_share_url( $network, $url, $title, $media = '', $text = '', $description = '', $x_text = '' ) {
-		$url_encoded   = rawurlencode( esc_url_raw( $url ) );
-		$title_encoded = rawurlencode( wp_strip_all_tags( $title ) );
-		$text          = $text ? $text : $title;
-		$share_text_encoded = rawurlencode( wp_strip_all_tags( $text ) );
-		$text_encoded  = rawurlencode( trim( wp_strip_all_tags( $text ) . ' ' . esc_url_raw( $url ) ) );
-		$x_text        = $x_text ? $x_text : $text;
-		$text_only     = rawurlencode( wp_strip_all_tags( $x_text ) );
-		$description   = $description ? $description : $title;
+		$url_encoded         = rawurlencode( esc_url_raw( $url ) );
+		$title_encoded       = rawurlencode( wp_strip_all_tags( $title ) );
+		$text                = $text ? $text : $title;
+		$share_text_encoded  = rawurlencode( wp_strip_all_tags( $text ) );
+		$text_encoded        = rawurlencode( trim( wp_strip_all_tags( $text ) . ' ' . esc_url_raw( $url ) ) );
+		$x_text              = $x_text ? $x_text : $text;
+		$text_only           = rawurlencode( wp_strip_all_tags( $x_text ) );
+		$description         = $description ? $description : $title;
 		$description_encoded = rawurlencode( wp_strip_all_tags( $description ) );
-		$media_encoded = rawurlencode( esc_url_raw( $media ) );
+		$media_encoded       = rawurlencode( esc_url_raw( $media ) );
 
 		switch ( $network ) {
 			case 'facebook':

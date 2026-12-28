@@ -10,7 +10,7 @@
 	--sn-space-6: 24px;
 	--sn-space-8: 32px;
 	--sn-admin-brand: #ee5143;
-	--sn-admin-brand-dark: #c93c32;
+	--sn-admin-brand-dark: #b8342b;
 	--sn-admin-accent: #6c3f82;
 	--sn-admin-plum: #2d1838;
 	--sn-admin-ink: #281d2d;
@@ -285,9 +285,6 @@
 .sharenivo-save-button.button-primary:hover { border-color: #a9322b; background: #a9322b; color: #fff; }
 .sharenivo-save-button.button-primary:focus-visible { outline: 3px solid var(--sn-admin-accent); outline-offset: 2px; }
 .sharenivo-save-button.is-saving { opacity: .7; }
-
-.sharenivo-metabox select { width: 100%; margin-top: 6px; }
-.sharenivo-metabox__check { display: block; margin: 8px 0; }
 
 @media (max-width: 1000px) {
 	.sharenivo-network-grid { grid-template-columns: repeat(3, 1fr); }

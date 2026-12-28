@@ -70,8 +70,9 @@ jobs:
           wp option patch update sharenivo_settings network_order '["facebook","copy"]' --format=json
           post=$(wp post create --post_title='An ordinary QA post' --post_content='An isolated fixture for automatic sharing.' --post_status=publish --porcelain)
           manual=$(wp post create --post_type=page --post_title='Manual sharing fixture' --post_content='Manual sharing [sharenivo_share networks="facebook,copy"]' --post_status=publish --porcelain)
+          block=$(wp post create --post_type=page --post_title='Manual block fixture' --post_content='<!-- wp:sharenivo/share-buttons /-->' --post_status=publish --porcelain)
           plain=$(wp post create --post_type=page --post_title='Plain excluded page' --post_content='No share button is requested here.' --post_status=publish --porcelain)
-          printf 'QA_POST=%s\nQA_MANUAL=%s\nQA_PLAIN=%s\n' "$post" "$manual" "$plain" >> "$GITHUB_ENV"
+          printf 'QA_POST=%s\nQA_MANUAL=%s\nQA_BLOCK=%s\nQA_PLAIN=%s\n' "$post" "$manual" "$block" "$plain" >> "$GITHUB_ENV"
       - name: Chromium DevTools and layout gate
         run: |
           set -euo pipefail

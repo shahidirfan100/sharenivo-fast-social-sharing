@@ -67,11 +67,19 @@ class Admin {
 			return;
 		}
 
+		if ( $is_editor ) {
+			$screen = get_current_screen();
+			if ( ! $screen || ! in_array( $screen->post_type, $this->meta_box_post_types(), true ) ) {
+				return;
+			}
+		}
+
+		$stylesheet = $is_settings ? 'assets/css/admin.css' : 'assets/css/metabox.css';
 		wp_enqueue_style(
 			'sharenivo-admin',
-			SHARENIVO_PLUGIN_URL . 'assets/css/admin.css',
+			SHARENIVO_PLUGIN_URL . $stylesheet,
 			$is_settings ? array( 'wp-color-picker' ) : array(),
-			$this->asset_version( 'assets/css/admin.css' )
+			$this->asset_version( $stylesheet )
 		);
 
 		if ( ! $is_settings ) {
@@ -90,23 +98,32 @@ class Admin {
 			'sharenivo-admin',
 			'sharenivoAdmin',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'saving'  => __( 'Saving…', 'sharenivo-fast-social-sharing' ),
-				'saved'   => __( 'Settings saved.', 'sharenivo-fast-social-sharing' ),
-				'error'   => __( 'Could not save. Please try again.', 'sharenivo-fast-social-sharing' ),
-				'copied'  => __( 'Copied.', 'sharenivo-fast-social-sharing' ),
+				'moveUp'   => __( 'Move up', 'sharenivo-fast-social-sharing' ),
+				'moveDown' => __( 'Move down', 'sharenivo-fast-social-sharing' ),
+				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+				'saving'   => __( 'Saving…', 'sharenivo-fast-social-sharing' ),
+				'saved'    => __( 'Settings saved.', 'sharenivo-fast-social-sharing' ),
+				'error'    => __( 'Could not save. Please try again.', 'sharenivo-fast-social-sharing' ),
+				'copied'   => __( 'Copied.', 'sharenivo-fast-social-sharing' ),
 			)
 		);
+	}
+
+	/**
+	 * Get the editor screens that provide placement controls.
+	 *
+	 * @return string[]
+	 */
+	private function meta_box_post_types() {
+		$settings = Settings::get_settings();
+		return ! empty( $settings['post_types'] ) ? $settings['post_types'] : array( 'post', 'page' );
 	}
 
 	/**
 	 * Add the content-level override box to configured public post types.
 	 */
 	public function add_meta_boxes() {
-		$settings   = Settings::get_settings();
-		$post_types = ! empty( $settings['post_types'] ) ? $settings['post_types'] : array( 'post', 'page' );
-
-		foreach ( $post_types as $post_type ) {
+		foreach ( $this->meta_box_post_types() as $post_type ) {
 			add_meta_box(
 				'sharenivo-content-settings',
 				__( 'ShareNivo', 'sharenivo-fast-social-sharing' ),
@@ -124,10 +141,10 @@ class Admin {
 	 * @param \WP_Post $post Current post.
 	 */
 	public function render_meta_box( $post ) {
-		$value     = get_post_meta( $post->ID, '_sharenivo_override', true );
-		$value     = is_array( $value ) ? $value : array();
-		$mode      = isset( $value['mode'] ) ? sanitize_key( $value['mode'] ) : 'inherit';
-		$locations = isset( $value['locations'] ) && is_array( $value['locations'] ) ? $value['locations'] : array();
+		$value      = get_post_meta( $post->ID, '_sharenivo_override', true );
+		$value      = is_array( $value ) ? $value : array();
+		$mode       = isset( $value['mode'] ) ? sanitize_key( $value['mode'] ) : 'inherit';
+		$locations  = isset( $value['locations'] ) && is_array( $value['locations'] ) ? $value['locations'] : array();
 		$share_meta = Share_Meta::get( $post->ID );
 
 		wp_nonce_field( 'sharenivo_save_post_settings', 'sharenivo_post_nonce' );
@@ -184,13 +201,13 @@ class Admin {
 			return;
 		}
 
-		$mode = isset( $_POST['sharenivo_override']['mode'] ) ? sanitize_key( wp_unslash( $_POST['sharenivo_override']['mode'] ) ) : 'inherit';
+		$mode      = isset( $_POST['sharenivo_override']['mode'] ) ? sanitize_key( wp_unslash( $_POST['sharenivo_override']['mode'] ) ) : 'inherit';
 		$mode      = in_array( $mode, array( 'inherit', 'disabled', 'custom' ), true ) ? $mode : 'inherit';
 		$allowed   = array( 'floating', 'inline', 'sticky', 'popup', 'flyin', 'media' );
 		$locations = isset( $_POST['sharenivo_override']['locations'] ) && is_array( $_POST['sharenivo_override']['locations'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['sharenivo_override']['locations'] ) ) : array();
 		$locations = array_values( array_intersect( $allowed, $locations ) );
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each allowlisted field is type-checked and sanitized below before storage.
-		$share_meta_raw = isset( $_POST['sharenivo_share_meta'] ) && is_array( $_POST['sharenivo_share_meta'] ) ? wp_unslash( $_POST['sharenivo_share_meta'] ) : array();
+		$share_meta_raw   = isset( $_POST['sharenivo_share_meta'] ) && is_array( $_POST['sharenivo_share_meta'] ) ? wp_unslash( $_POST['sharenivo_share_meta'] ) : array();
 		$share_meta_input = array(
 			'title'                 => isset( $share_meta_raw['title'] ) && is_string( $share_meta_raw['title'] ) ? sanitize_text_field( $share_meta_raw['title'] ) : '',
 			'description'           => isset( $share_meta_raw['description'] ) && is_string( $share_meta_raw['description'] ) ? sanitize_textarea_field( $share_meta_raw['description'] ) : '',

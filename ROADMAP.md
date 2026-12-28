@@ -45,3 +45,10 @@ Record the first 20 WordPress.org results for “WordPress share buttons without
 ## Out of scope
 
 Do not restore remote share counts or load social SDKs in the background. Both conflict with the [published privacy commitment](https://wordpress.org/plugins/sharenivo-fast-social-sharing/).
+
+## Additional browser release gate
+
+- Run cold-cache Chromium on WordPress 6.0/PHP 7.4 (classic Twenty Twenty-One) and WordPress 7.2/PHP 8.5 (block Twenty Twenty-Five). Test all settings tabs and automatic, manual shortcode, manual block and inactive sharing routes at 320, 390, 768 and 1440 CSS pixels. Gate uncaught JavaScript exceptions, console errors, unexpected HTTP 4xx/5xx and failed requests; retain warnings, screenshots and failure traces for diagnosis.
+- Check that a subscriber cannot access the settings endpoint. Measure actual frontend transfer size (one local CSS and one JS file, budget 48 KiB including HTTP overhead); excluded pages and the inactive home must request no ShareNivo assets. The frontend fixture blocks off-site requests and fails when any are attempted. Production-site credentials and traffic are not needed.
+
+- First Chromium compatibility check: 31,525 bytes transferred for two expected assets; WordPress 6.0 with Twenty Twenty-One exposed the global public stylesheet on an excluded plain page. Keep editor styles and load block CSS from the server-rendered block instead of registering an unconditional frontend block stylesheet. Verify automatic, shortcode and dynamic block rendering in both themes. The initial PHP 8.5 log contained only the known WP-CLI 2.12.0 Colors.php deprecation; use WP-CLI 3.0.1 rather than suppressing PHP diagnostics.

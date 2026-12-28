@@ -98,7 +98,6 @@ class PublicDisplay {
 			'api_version'     => $api_version,
 			'editor_script'   => 'sharenivo-block-editor',
 			'editor_style'    => 'sharenivo-block-editor',
-			'style'           => 'sharenivo-public',
 			'uses_context'    => array( 'postId' ),
 			'render_callback' => array( $this, 'render_block' ),
 		);
@@ -135,14 +134,22 @@ class PublicDisplay {
 
 		$block_name = is_object( $block ) ? $block->name : '';
 		if ( 'sharenivo/follow-links' === $block_name ) {
-			return $this->renderer->render_follow();
+			$html = $this->renderer->render_follow();
+		} else {
+			$post_id = is_object( $block ) && ! empty( $block->context['postId'] ) ? absint( $block->context['postId'] ) : 0;
+			if ( 'sharenivo/share-quote' === $block_name ) {
+				$html = $this->renderer->render_quote( is_array( $attributes ) ? $attributes : array(), $post_id );
+			} else {
+				$html = $this->renderer->render_share( 'inline', $post_id );
+			}
 		}
 
-		$post_id = is_object( $block ) && ! empty( $block->context['postId'] ) ? absint( $block->context['postId'] ) : 0;
-		if ( 'sharenivo/share-quote' === $block_name ) {
-			return $this->renderer->render_quote( is_array( $attributes ) ? $attributes : array(), $post_id );
+		// Classic WordPress enqueues a registered block's shared stylesheet even when the block is absent.
+		// Keep editor styles registered and enqueue the public style only for a rendered block.
+		if ( '' !== $html ) {
+			wp_enqueue_style( 'sharenivo-public' );
 		}
-		return $this->renderer->render_share( 'inline', $post_id );
+		return $html;
 	}
 
 	/**
